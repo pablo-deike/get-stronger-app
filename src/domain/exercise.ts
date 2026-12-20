@@ -25,7 +25,7 @@ export const EQUIPMENT = {
 
 export const TRACKING_TYPES = {
   weight_reps: 'Weight × reps',
-  bodyweight: 'Bodyweight reps (+ optional added weight)',
+  bodyweight: 'Bodyweight reps',
 } as const;
 
 export type BodyPart = keyof typeof BODY_PARTS;

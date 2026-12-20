@@ -1,5 +1,5 @@
 import { createHashRouter, Navigate } from 'react-router';
-import { ExercisesPage } from '@/features/exercises';
+import { ExerciseDetailPage, ExerciseFormPage, ExercisesPage } from '@/features/exercises';
 import { HistoryPage } from '@/features/history';
 import { SettingsPage } from '@/features/settings';
 import { WorkoutPage } from '@/features/workout';
@@ -15,6 +15,9 @@ export const router = createHashRouter([
       { path: 'workout', element: <WorkoutPage /> },
       { path: 'history', element: <HistoryPage /> },
       { path: 'exercises', element: <ExercisesPage /> },
+      { path: 'exercises/new', element: <ExerciseFormPage /> },
+      { path: 'exercises/:id', element: <ExerciseDetailPage /> },
+      { path: 'exercises/:id/edit', element: <ExerciseFormPage /> },
       { path: 'settings', element: <SettingsPage /> },
     ],
   },

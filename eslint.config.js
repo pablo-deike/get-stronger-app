@@ -31,7 +31,11 @@ export default tseslint.config(
         'error',
         {
           patterns: [
-            { group: ['dexie', 'dexie-*'], message: 'Only src/db may import Dexie.' },
+            {
+              group: ['dexie'],
+              message:
+                'Only src/db may import Dexie (features use dexie-react-hooks + repositories).',
+            },
             { group: ['@capacitor/*'], message: 'Only src/platform may import Capacitor.' },
             {
               group: ['@/features/*/*'],

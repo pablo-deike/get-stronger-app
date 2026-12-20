@@ -13,6 +13,11 @@
   --color-danger: #ff5c5c;
 }
 
+html {
+  /* Dark native controls (selects, scrollbars, date pickers). */
+  color-scheme: dark;
+}
+
 html,
 body,
 #root {
