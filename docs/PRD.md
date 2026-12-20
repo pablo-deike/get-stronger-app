@@ -135,15 +135,15 @@ Priority: **M** = Must (v1), **S** = Should (v1 if cheap), **C** = Could (later)
 
 ### 3.6 Settings and data
 
-| ID   | Requirement                                                                                                              | Pri |
-| ---- | ------------------------------------------------------------------------------------------------------------------------ | --- |
-| ST-1 | Weight unit: **kg / lb** switch. Switching changes how all weights are shown. The stored data does not change (see 4.2). | M   |
-| ST-2 | Default rest time (default 2:00).                                                                                        | M   |
-| ST-3 | **Export backup**: the full database as one JSON file, saved or shared through the Android share sheet.                  | M   |
-| ST-4 | **Import backup**: restore from a JSON file. Validate it, show a summary, then **replace** all data after confirmation.  | M   |
-| ST-5 | Show "last backup: N days ago", and nudge for a backup after 14 days.                                                    | S   |
-| ST-6 | Weight increment for steppers or keyboard (e.g. 2.5 kg / 5 lb).                                                          | C   |
-| ST-7 | Theme: dark by default, with a light option.                                                                             | C   |
+| ID   | Requirement                                                                                                                           | Pri |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| ST-1 | Weight unit: **kg / lb** switch. Switching changes how all weights are shown. The stored data does not change (see 4.2).              | M   |
+| ST-2 | Default rest time (default 2:00).                                                                                                     | M   |
+| ST-3 | **Export backup**: the full database as one JSON file, saved or shared through the Android share sheet.                               | M   |
+| ST-4 | **Import backup**: restore from a JSON file. Validate it, show a summary, then **replace** all data after confirmation.               | M   |
+| ST-5 | Show "last backup: N days ago", and nudge for a backup after 14 days.                                                                 | S   |
+| ST-6 | Weight step (default 2.5 kg / 5 lb): −/+ buttons above the keyboard while a weight is focused; odd weights snap to the next multiple. | S   |
+| ST-7 | Theme: dark by default, with a light option.                                                                                          | C   |
 
 ---
 

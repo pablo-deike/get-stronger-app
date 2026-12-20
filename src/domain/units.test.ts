@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatWeight, kgToUnit, parseDecimal, parseWholeNumber, unitToKg } from './units';
+import {
+  formatWeight,
+  kgToUnit,
+  parseDecimal,
+  parseWholeNumber,
+  stepWeight,
+  unitToKg,
+} from './units';
 
 describe('weight conversion', () => {
   it('is the identity for kg', () => {
@@ -49,5 +56,27 @@ describe('parseWholeNumber', () => {
     expect(parseWholeNumber('')).toBeUndefined();
     expect(parseWholeNumber('1.5')).toBeNull();
     expect(parseWholeNumber('-1')).toBeNull();
+  });
+});
+
+describe('stepWeight', () => {
+  it('steps in the display unit', () => {
+    expect(stepWeight(80, 1, 2.5, 'kg')).toBe(82.5);
+    expect(stepWeight(80, -1, 1.25, 'kg')).toBe(78.75);
+    const fortyFiveLb = unitToKg(45, 'lb');
+    expect(formatWeight(stepWeight(fortyFiveLb, 1, 5, 'lb'), 'lb')).toBe('50');
+    expect(formatWeight(stepWeight(fortyFiveLb, -1, 2.5, 'lb'), 'lb')).toBe('42.5');
+  });
+
+  it('snaps odd weights to the next multiple of the step', () => {
+    expect(stepWeight(81, 1, 2.5, 'kg')).toBe(82.5);
+    expect(stepWeight(81, -1, 2.5, 'kg')).toBe(80);
+    expect(formatWeight(stepWeight(80, 1, 2.5, 'lb'), 'lb')).toBe('177.5'); // 80 kg = 176.37 lb
+    expect(formatWeight(stepWeight(80, -1, 2.5, 'lb'), 'lb')).toBe('175');
+  });
+
+  it('never goes below zero', () => {
+    expect(stepWeight(1, -1, 2.5, 'kg')).toBe(0);
+    expect(stepWeight(0, 1, 2.5, 'kg')).toBe(2.5);
   });
 });

@@ -52,6 +52,7 @@ export function WeightRepsRow(props: WeightRepsRowProps) {
         parse={parseWeight}
         format={(kg) => formatWeight(kg, unit)}
         decimal
+        stepFrom={null}
         placeholder="—"
         onChange={(weightKg) => onChange({ ...value, weightKg })}
       />

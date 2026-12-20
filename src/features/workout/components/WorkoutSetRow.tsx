@@ -70,6 +70,7 @@ export function WorkoutSetRow(props: WorkoutSetRowProps) {
         parse={parseWeight}
         format={(kg) => formatWeight(kg, unit)}
         decimal
+        stepFrom={previous?.weightKg ?? null}
         placeholder={previous?.weightKg !== undefined ? formatWeight(previous.weightKg, unit) : ''}
         onChange={(weightKg) => onChange({ weightKg, reps: set.reps })}
         className={cx(missing === 'weight' && missingRing)}

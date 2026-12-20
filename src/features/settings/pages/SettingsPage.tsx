@@ -1,5 +1,6 @@
 import { updateSettings } from '@/db/settingsRepository';
-import type { Settings } from '@/domain/settings';
+import { weightStepOf, type Settings } from '@/domain/settings';
+import { WEIGHT_STEPS } from '@/domain/units';
 import { PageHeader } from '@/ui/PageHeader';
 import { RestSelect } from '@/ui/RestSelect';
 import { SegmentedControl } from '@/ui/SegmentedControl';
@@ -30,6 +31,23 @@ export function SettingsPage() {
               onChange={(unit) => set({ unit })}
             />
           </div>
+          <label className="flex min-h-12 items-center justify-between px-4">
+            <span>Weight step</span>
+            <select
+              value={String(weightStepOf(settings))}
+              onChange={(e) => {
+                const step = Number(e.target.value);
+                set(settings.unit === 'kg' ? { weightStepKg: step } : { weightStepLb: step });
+              }}
+              className="bg-surface-raised text-text h-9 rounded-lg px-2"
+            >
+              {WEIGHT_STEPS[settings.unit].map((step) => (
+                <option key={step} value={String(step)}>
+                  {step} {settings.unit}
+                </option>
+              ))}
+            </select>
+          </label>
         </SettingsSection>
 
         <SettingsSection title="Rest timer">

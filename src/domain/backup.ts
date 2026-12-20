@@ -39,6 +39,7 @@ const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFin
 const isBool = (v: unknown): v is boolean => typeof v === 'boolean';
 const optional = (v: unknown, check: (x: unknown) => boolean) => v === undefined || check(v);
 const isAmount = (v: unknown) => isNum(v) && v >= 0;
+const isPositive = (v: unknown) => isNum(v) && v > 0;
 const arrayOf = (v: unknown, check: (x: unknown) => boolean) => Array.isArray(v) && v.every(check);
 const oneOf = (keys: object) => (v: unknown) => isStr(v) && Object.hasOwn(keys, v);
 
@@ -95,6 +96,8 @@ const isSettings = (v: unknown) =>
   optional(v.defaultRestSeconds, isAmount) &&
   optional(v.soundEnabled, isBool) &&
   optional(v.vibrationEnabled, isBool) &&
+  optional(v.weightStepKg, isPositive) &&
+  optional(v.weightStepLb, isPositive) &&
   optional(v.lastBackupAt, isNum);
 
 /**

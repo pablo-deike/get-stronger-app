@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, daysSinceBackup, needsBackup, withDefaults } from './settings';
+import {
+  DEFAULT_SETTINGS,
+  daysSinceBackup,
+  needsBackup,
+  weightStepOf,
+  withDefaults,
+} from './settings';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -8,6 +14,8 @@ describe('settings', () => {
     expect(withDefaults(undefined)).toEqual(DEFAULT_SETTINGS);
     expect(withDefaults({ unit: 'lb' })).toEqual({ ...DEFAULT_SETTINGS, unit: 'lb' });
     expect(DEFAULT_SETTINGS.defaultRestSeconds).toBe(120);
+    expect(weightStepOf(DEFAULT_SETTINGS)).toBe(2.5);
+    expect(weightStepOf({ ...DEFAULT_SETTINGS, unit: 'lb' })).toBe(5);
   });
 
   it('counts whole days since the last backup', () => {

@@ -6,6 +6,9 @@ export type Settings = {
   defaultRestSeconds: number;
   soundEnabled: boolean;
   vibrationEnabled: boolean;
+  /** Weight step for the −/+ buttons, per unit so switching units keeps round steps. */
+  weightStepKg: number;
+  weightStepLb: number;
   lastBackupAt?: number;
 };
 
@@ -14,6 +17,8 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultRestSeconds: DEFAULT_REST_SECONDS,
   soundEnabled: true,
   vibrationEnabled: true,
+  weightStepKg: 2.5,
+  weightStepLb: 5,
 };
 
 /** Fills settings added after the stored copy was written. */
@@ -38,4 +43,9 @@ export function needsBackup(settings: Settings, now: number, firstWorkoutAt?: nu
   if (firstWorkoutAt === undefined) return false;
   const since = settings.lastBackupAt ?? firstWorkoutAt;
   return now - since >= BACKUP_NUDGE_DAYS * DAY_MS;
+}
+
+/** The step for the current unit. */
+export function weightStepOf(settings: Settings): number {
+  return settings.unit === 'kg' ? settings.weightStepKg : settings.weightStepLb;
 }

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { cx } from '@/lib/cx';
+import { clearStepTarget, setStepTarget } from './stepTarget';
 
 type NumberInputProps = {
   value: number | undefined;
@@ -12,6 +13,11 @@ type NumberInputProps = {
   placeholder?: string;
   decimal?: boolean;
   className?: string;
+  /**
+   * Offer the −/+ weight bar while focused; the number is where an empty
+   * field starts from (`null` for nothing).
+   */
+  stepFrom?: number | null;
 };
 
 /**
@@ -19,7 +25,18 @@ type NumberInputProps = {
  * only reports parsed numbers upwards.
  */
 export function NumberInput(props: NumberInputProps) {
-  const { value, onChange, parse, format, label, placeholder, decimal, className } = props;
+  const { value, onChange, parse, format, label, placeholder, decimal, className, stepFrom } =
+    props;
+  const id = useId();
+  const [focused, setFocused] = useState(false);
+  const steppable = stepFrom !== undefined;
+
+  // Keep the −/+ bar pointed at this field's latest value while it has focus.
+  useEffect(() => {
+    if (!steppable || !focused) return;
+    setStepTarget({ id, value, fallback: stepFrom ?? undefined, set: onChange });
+  }, [steppable, focused, id, value, stepFrom, onChange]);
+  useEffect(() => () => clearStepTarget(id), [id]);
   const toText = (v: number | undefined) => (v === undefined ? '' : format(v));
   const [text, setText] = useState(() => toText(value));
   const [lastValue, setLastValue] = useState(value);
@@ -50,8 +67,13 @@ export function NumberInput(props: NumberInputProps) {
       }}
       onBlur={() => {
         if (invalid) setText(toText(value));
+        setFocused(false);
+        clearStepTarget(id);
       }}
-      onFocus={(e) => e.target.select()}
+      onFocus={(e) => {
+        e.target.select();
+        setFocused(true);
+      }}
       className={cx(
         'bg-surface-raised placeholder:text-muted/60 h-10 w-full min-w-0 rounded-lg text-center text-base outline-none',
         invalid ? 'ring-danger ring-2' : 'focus:ring-accent focus:ring-2',
