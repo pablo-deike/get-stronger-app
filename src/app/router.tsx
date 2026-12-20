@@ -3,7 +3,7 @@ import { ExerciseDetailPage, ExerciseFormPage, ExercisesPage } from '@/features/
 import { HistoryPage } from '@/features/history';
 import { SettingsPage } from '@/features/settings';
 import { TemplateEditorPage, TemplatePage } from '@/features/templates';
-import { WorkoutPage } from '@/features/workout';
+import { ActiveWorkoutPage, StartWorkoutButton, WorkoutPage } from '@/features/workout';
 import { AppLayout } from './AppLayout';
 
 // Hash routing works unchanged inside the Capacitor WebView and on static
@@ -15,7 +15,15 @@ export const router = createHashRouter([
       { index: true, element: <Navigate to="/workout" replace /> },
       { path: 'workout', element: <WorkoutPage /> },
       { path: 'templates/new', element: <TemplateEditorPage /> },
-      { path: 'templates/:id', element: <TemplatePage /> },
+      { path: 'workout/active', element: <ActiveWorkoutPage /> },
+      {
+        path: 'templates/:id',
+        element: (
+          <TemplatePage
+            renderStart={(id) => <StartWorkoutButton templateId={id} label="Start workout" />}
+          />
+        ),
+      },
       { path: 'templates/:id/edit', element: <TemplateEditorPage /> },
       { path: 'history', element: <HistoryPage /> },
       { path: 'exercises', element: <ExercisesPage /> },
