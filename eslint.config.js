@@ -47,6 +47,22 @@ export default tseslint.config(
     },
   },
   {
+    files: ['src/platform/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['dexie', '@/db/*', '@/features/*'],
+              message: 'src/platform wraps device APIs only; it must not depend on app code.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['src/db/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [

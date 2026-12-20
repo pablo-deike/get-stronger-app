@@ -1,32 +1,12 @@
 import type { Platform } from './types';
-
-let audio: AudioContext | null = null;
-
-/** Two short beeps. Web Audio needs a context unlocked by an earlier tap. */
-function beep() {
-  if (!audio || audio.state !== 'running') return;
-  const start = audio.currentTime;
-  for (const offset of [0, 0.25]) {
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-    osc.frequency.value = 880;
-    gain.gain.setValueAtTime(0.25, start + offset);
-    gain.gain.exponentialRampToValueAtTime(0.001, start + offset + 0.18);
-    osc.connect(gain).connect(audio.destination);
-    osc.start(start + offset);
-    osc.stop(start + offset + 0.2);
-  }
-}
+import { beep, unlockAudio } from './webAudio';
 
 /**
  * Browser / PWA. No background alerts: a web page can't reliably wake the
  * phone (see PRD 8.2), so the timer only alerts while the app is open.
  */
 export const webPlatform: Platform = {
-  async prepareAlerts() {
-    audio ??= new AudioContext();
-    if (audio.state === 'suspended') await audio.resume();
-  },
+  prepareAlerts: unlockAudio,
   // Nothing to schedule: background alerts are not possible on the web.
   scheduleRestAlert: () => Promise.resolve(),
   cancelRestAlert: () => Promise.resolve(),
@@ -43,4 +23,7 @@ export const webPlatform: Platform = {
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
     return Promise.resolve(true);
   },
+  // The browser handles its own back button.
+  onBackButton: () => () => undefined,
+  exitApp: () => undefined,
 };

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { cx } from '@/lib/cx';
+import { useBackHandler } from './backHandlers';
 
 type ModalProps = {
   open: boolean;
@@ -13,6 +14,7 @@ type ModalProps = {
 /** Native <dialog> kept in sync with React state; closes on Escape/back and backdrop tap. */
 export function Modal({ open, onClose, children, sheet, label }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  useBackHandler(open, onClose);
 
   useEffect(() => {
     const dialog = ref.current;

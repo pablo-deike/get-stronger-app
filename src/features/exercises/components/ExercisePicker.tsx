@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { createExercise } from '@/db/exerciseRepository';
 import { BODY_PARTS, EQUIPMENT, filterExercises, type BodyPart } from '@/domain/exercise';
 import { cx } from '@/lib/cx';
+import { useBackHandler } from '@/ui/backHandlers';
 import { Button } from '@/ui/Button';
 import { ChevronIcon } from '@/ui/ChevronIcon';
 import { EmptyState } from '@/ui/EmptyState';
@@ -25,6 +26,8 @@ export function ExercisePicker({ onAdd, onClose }: ExercisePickerProps) {
   const [bodyPart, setBodyPart] = useState<BodyPart | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [creating, setCreating] = useState(false);
+  const back = creating ? () => setCreating(false) : onClose;
+  useBackHandler(true, back);
 
   const visible = useMemo(
     () => filterExercises(exercises ?? [], { query, bodyPart }),
@@ -44,7 +47,7 @@ export function ExercisePicker({ onAdd, onClose }: ExercisePickerProps) {
         <button
           type="button"
           aria-label="Close"
-          onClick={creating ? () => setCreating(false) : onClose}
+          onClick={back}
           className="text-accent -ml-3 flex size-12 items-center justify-center"
         >
           <ChevronIcon direction="left" className="size-7" />

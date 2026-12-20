@@ -38,4 +38,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Rest timer: ring on time while the phone is locked. Granted at install on Android 13+. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 </manifest>

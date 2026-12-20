@@ -11,6 +11,7 @@ import {
 import { newWorkoutSet, type Workout, type WorkoutExercise } from '@/domain/workout';
 import { useExerciseLookup } from '@/features/exercises';
 import { useWeightUnit } from '@/features/settings';
+import { useBackHandler } from '@/ui/backHandlers';
 import { Button } from '@/ui/Button';
 import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import { PageHeader } from '@/ui/PageHeader';
@@ -28,6 +29,7 @@ export function HistoryEditor({ initial }: { initial: Workout }) {
   const [error, setError] = useState<string | null>(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
+  useBackHandler(dirty, () => setConfirmDiscard(true));
 
   const update = (fn: (list: Exercises) => Exercises) => {
     setDraft((d) => ({ ...d, exercises: fn(d.exercises) }));

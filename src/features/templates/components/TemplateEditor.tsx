@@ -9,6 +9,7 @@ import {
   type TemplateDraft,
   type TemplateExercise,
 } from '@/domain/template';
+import { useBackHandler } from '@/ui/backHandlers';
 import { Button } from '@/ui/Button';
 import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import { PageHeader } from '@/ui/PageHeader';
@@ -35,6 +36,7 @@ export function TemplateEditor({ initial, backTo }: TemplateEditorProps) {
   const [saving, setSaving] = useState(false);
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
+  useBackHandler(dirty, () => setConfirmDiscard(true));
   const update = (fn: (list: TemplateExercise[]) => TemplateExercise[]) => {
     setDraft((d) => ({ ...d, exercises: fn(d.exercises) }));
     setError(null);

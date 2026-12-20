@@ -91,7 +91,6 @@ export function BackupSection() {
           <input
             ref={fileInput}
             type="file"
-            accept="application/json,.json"
             aria-label="Backup file"
             className="hidden"
             onChange={(e) => {

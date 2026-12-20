@@ -12,4 +12,7 @@ export type Platform = {
   alertInApp: (prefs: AlertPrefs) => void;
   /** Saves (web) or shares (Android) a text file. Resolves false if the user cancelled. */
   saveFile: (name: string, text: string) => Promise<boolean>;
+  /** Android hardware/gesture back. Returns an unsubscribe function. */
+  onBackButton: (listener: () => void) => () => void;
+  exitApp: () => void;
 };
