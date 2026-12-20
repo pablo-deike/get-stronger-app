@@ -106,16 +106,16 @@ Priority: **M** = Must (v1), **S** = Should (v1 if cheap), **C** = Could (later)
 
 ### 3.4 History
 
-| ID   | Requirement                                                                                                                                             | Pri         |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| HI-1 | A list of finished workouts, newest first, showing name, date, duration, total volume and the exercises done.                                           | M           |
-| HI-2 | A workout detail page with all exercises and sets.                                                                                                      | M           |
-| HI-3 | Delete a past workout, with confirmation.                                                                                                               | M           |
-| HI-4 | Edit a past workout (fix weight or reps typos, add or remove sets).                                                                                     | S           |
-| HI-5 | Per-exercise history: every session in which the exercise was performed, with its sets and date.                                                        | M           |
-| HI-6 | Per-exercise records: heaviest weight, best estimated 1RM (Epley: `w × (1 + reps/30)`), and most reps at a given weight. **Warm-up sets are excluded.** | S           |
-| HI-7 | "Start workout again" from a past workout (use it as an ad-hoc template).                                                                               | C           |
-| HI-8 | Progress charts.                                                                                                                                        | C (backlog) |
+| ID   | Requirement                                                                                                                                                                                                                       | Pri |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| HI-1 | A list of finished workouts, newest first, showing name, date, duration, total volume and the exercises done.                                                                                                                     | M   |
+| HI-2 | A workout detail page with all exercises and sets.                                                                                                                                                                                | M   |
+| HI-3 | Delete a past workout, with confirmation.                                                                                                                                                                                         | M   |
+| HI-4 | Edit a past workout (fix weight or reps typos, add or remove sets).                                                                                                                                                               | S   |
+| HI-5 | Per-exercise history: every session in which the exercise was performed, with its sets and date.                                                                                                                                  | M   |
+| HI-6 | Per-exercise records: heaviest weight, best estimated 1RM (Epley: `w × (1 + reps/30)`), and most reps at a given weight. **Warm-up sets are excluded.**                                                                           | S   |
+| HI-7 | "Start workout again" from a past workout (use it as an ad-hoc template).                                                                                                                                                         | C   |
+| HI-8 | Per-exercise progress chart, one point per workout: est. 1RM (default), heaviest set or volume; most reps or added weight for bodyweight exercises. Last 3 months, year or all time; tap a point for its sets. Warm-ups excluded. | S   |
 
 **Warm-up rule:** warm-up sets are stored and shown in history (marked "W"), but they **do not count** toward volume, records or estimated 1RM. They are also skipped when computing "previous" for working sets: warm-ups match warm-ups and working sets match working sets, each by their own index.
 

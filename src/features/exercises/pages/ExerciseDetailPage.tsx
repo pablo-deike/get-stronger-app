@@ -9,6 +9,7 @@ import { EmptyState } from '@/ui/EmptyState';
 import { PageHeader } from '@/ui/PageHeader';
 import { useWeightUnit } from '@/features/settings';
 import { ExerciseHistoryList } from '../components/ExerciseHistoryList';
+import { ExerciseProgress } from '../components/ExerciseProgress';
 import { ExerciseRecordsCard } from '../components/ExerciseRecordsCard';
 import { useExerciseHistory } from '../hooks/useExerciseHistory';
 import { useExercise, useExerciseInUse } from '../hooks/useExercises';
@@ -87,6 +88,11 @@ export function ExerciseDetailPage() {
       )}
       {history && history.sessions.length > 0 && (
         <div className="mb-6 flex flex-col gap-3">
+          <ExerciseProgress
+            sessions={history.sessions}
+            trackingType={exercise.trackingType}
+            unit={unit}
+          />
           <ExerciseRecordsCard records={history.records} unit={unit} bodyweight={bodyweight} />
           <ExerciseHistoryList sessions={history.sessions} unit={unit} bodyweight={bodyweight} />
         </div>
