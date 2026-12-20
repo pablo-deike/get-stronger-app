@@ -221,12 +221,15 @@ type Settings = {
   lastBackupAt?: number;
 };
 
-type RestTimerState = {
-  // single row, persisted
-  endsAt: number | null;
-  notificationId?: number;
+type RestTimer = {
+  // single row, persisted; absent when no rest is running
+  endsAt: number;
+  durationSeconds: number; // for the progress bar, follows ±15 s
+  label: string; // exercise name, shown in the notification
 };
 ```
+
+`Settings` and `RestTimer` live in a small key-value table (`kv`, added in schema version 2), one row each.
 
 ### 4.2 Decisions
 
