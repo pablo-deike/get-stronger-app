@@ -10,6 +10,7 @@ import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import { EmptyState } from '@/ui/EmptyState';
 import { PageHeader } from '@/ui/PageHeader';
 import { ElapsedTime } from '../components/ElapsedTime';
+import { FinishWorkoutButton } from '../components/FinishWorkoutButton';
 import { WorkoutExerciseCard } from '../components/WorkoutExerciseCard';
 import { WorkoutNote } from '../components/WorkoutNote';
 import { useActiveWorkout, usePreviousSets } from '../hooks/useActiveWorkout';
@@ -44,9 +45,12 @@ export function ActiveWorkoutPage() {
         title={workout.name}
         backTo="/workout"
         actions={
-          <span className="text-muted text-sm" aria-label="Elapsed time">
-            <ElapsedTime since={workout.startedAt} />
-          </span>
+          <>
+            <span className="text-muted text-sm" aria-label="Elapsed time">
+              <ElapsedTime since={workout.startedAt} />
+            </span>
+            <FinishWorkoutButton workout={workout} />
+          </>
         }
       />
 
