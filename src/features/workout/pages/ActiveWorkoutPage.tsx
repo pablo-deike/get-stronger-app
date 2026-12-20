@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { cancelActiveWorkout, updateActiveWorkout } from '@/db/workoutRepository';
 import { newWorkoutExercise } from '@/domain/workout';
 import { ExercisePicker, useExerciseLookup } from '@/features/exercises';
-import { useWeightUnit } from '@/features/settings';
+import { useSettings, useWeightUnit } from '@/features/settings';
 import { stopRestTimer } from '@/features/timer';
 import { Button } from '@/ui/Button';
 import { buttonClass } from '@/ui/buttonClass';
@@ -23,6 +23,7 @@ export function ActiveWorkoutPage() {
   const exercises = useExerciseLookup();
   const previous = usePreviousSets(workout?.exerciseIds ?? []);
   const unit = useWeightUnit();
+  const { defaultRestSeconds } = useSettings();
   const [picking, setPicking] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -94,7 +95,10 @@ export function ActiveWorkoutPage() {
             setPicking(false);
             void updateActiveWorkout((w) => ({
               ...w,
-              exercises: [...w.exercises, ...ids.map((id) => newWorkoutExercise(id))],
+              exercises: [
+                ...w.exercises,
+                ...ids.map((id) => newWorkoutExercise(id, defaultRestSeconds)),
+              ],
             })).catch((e: unknown) => setError(workoutErrorMessage(e)));
           }}
         />

@@ -1,12 +1,13 @@
 import { Dexie, type EntityTable } from 'dexie';
 import type { Exercise } from '@/domain/exercise';
 import type { RestTimer } from '@/domain/restTimer';
+import type { Settings } from '@/domain/settings';
 import type { Template } from '@/domain/template';
 import type { Workout } from '@/domain/workout';
 import { seedExercises } from './seedExercises';
 
 /** Single-row values (settings, the running rest timer), keyed by name. */
-export type KeyValueRows = { restTimer: RestTimer };
+export type KeyValueRows = { restTimer: RestTimer; settings: Partial<Settings> };
 export type KeyValue = { key: string; value: unknown };
 
 export class GymDatabase extends Dexie {

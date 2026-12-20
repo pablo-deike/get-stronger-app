@@ -10,4 +10,6 @@ export type Platform = {
   cancelRestAlert: () => Promise<void>;
   /** The rest ended while the app is on screen (RT-4). */
   alertInApp: (prefs: AlertPrefs) => void;
+  /** Saves (web) or shares (Android) a text file. Resolves false if the user cancelled. */
+  saveFile: (name: string, text: string) => Promise<boolean>;
 };

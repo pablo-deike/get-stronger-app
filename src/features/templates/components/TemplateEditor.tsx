@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { saveTemplate } from '@/db/templateRepository';
 import { ExercisePicker, useExerciseLookup } from '@/features/exercises';
-import { useWeightUnit } from '@/features/settings';
+import { useSettings, useWeightUnit } from '@/features/settings';
 import {
   newTemplateExercise,
   TEMPLATE_NAME_MAX_LENGTH,
@@ -26,6 +26,7 @@ type TemplateEditorProps = {
 export function TemplateEditor({ initial, backTo }: TemplateEditorProps) {
   const navigate = useNavigate();
   const unit = useWeightUnit();
+  const { defaultRestSeconds } = useSettings();
   const exercises = useExerciseLookup();
   const [draft, setDraft] = useState(initial);
   const [error, setError] = useState<string | null>(null);
@@ -110,7 +111,10 @@ export function TemplateEditor({ initial, backTo }: TemplateEditorProps) {
         <ExercisePicker
           onClose={() => setPicking(false)}
           onAdd={(ids) => {
-            update((list) => [...list, ...ids.map((id) => newTemplateExercise(id))]);
+            update((list) => [
+              ...list,
+              ...ids.map((id) => newTemplateExercise(id, defaultRestSeconds)),
+            ]);
             setPicking(false);
           }}
         />

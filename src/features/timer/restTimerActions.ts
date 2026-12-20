@@ -1,9 +1,13 @@
 import { getValue, setValue } from '@/db/keyValue';
+import { getSettings } from '@/db/settingsRepository';
 import { adjustRest, startRest, type RestTimer } from '@/domain/restTimer';
 import { platform, type AlertPrefs } from '@/platform';
 
-/** Sound/vibration preferences; configurable once settings exist (RT-8, M6). */
-export const alertPrefs = async (): Promise<AlertPrefs> => ({ sound: true, vibrate: true });
+/** Sound and vibration preferences (RT-8). */
+export async function alertPrefs(): Promise<AlertPrefs> {
+  const { soundEnabled, vibrationEnabled } = await getSettings();
+  return { sound: soundEnabled, vibrate: vibrationEnabled };
+}
 
 async function apply(timer: RestTimer | null) {
   await setValue('restTimer', timer);
