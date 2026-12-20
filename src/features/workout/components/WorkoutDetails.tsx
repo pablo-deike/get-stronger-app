@@ -5,7 +5,10 @@ import { workoutStats, type Workout } from '@/domain/workout';
 import { useExerciseLookup } from '@/features/exercises';
 import { useWeightUnit } from '@/features/settings';
 import { formatMinutes } from '@/lib/time';
+import { supersetPosition } from '@/domain/exerciseList';
 import { formatSetLine } from '@/domain/formatSet';
+import { cx } from '@/lib/cx';
+import { SupersetTag } from '@/ui/SupersetTag';
 import { useNewRecords } from '../hooks/useNewRecords';
 
 const recordLabels: Record<RecordKind, string> = {
@@ -52,7 +55,14 @@ export function WorkoutDetails({ workout, children }: WorkoutDetailsProps) {
           const bodyweight = exercise?.trackingType === 'bodyweight';
           const beaten = records?.get(entry.exerciseId);
           return (
-            <li key={i} className="p-4">
+            <li
+              key={i}
+              className={cx(
+                'p-4',
+                supersetPosition(workout.exercises, i).inSuperset && 'border-superset border-l-4',
+              )}
+            >
+              <SupersetTag position={supersetPosition(workout.exercises, i)} />
               <p className="font-medium">{exercise?.name ?? 'Unknown exercise'}</p>
               <p className="text-muted mt-1 text-sm">
                 {formatSetLine(entry.sets, unit, bodyweight)}

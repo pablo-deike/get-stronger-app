@@ -12,6 +12,7 @@ export type TemplateExercise = {
   exerciseId: string;
   restSeconds: number;
   sets: TemplateSet[];
+  supersetWithNext?: true;
 };
 
 export type Template = {
@@ -80,7 +81,7 @@ export function templateSummary(
 
 /**
  * The template a finished workout implies: its exercises, rest times, sets,
- * set kinds, and the weights/reps actually done as the new targets.
+ * supersets, set kinds, and the weights/reps actually done as the new targets.
  */
 export function templateExercisesFromWorkout(
   workout: Pick<Workout, 'exercises'>,
@@ -88,6 +89,7 @@ export function templateExercisesFromWorkout(
   return workout.exercises.map((e) => ({
     exerciseId: e.exerciseId,
     restSeconds: e.restSeconds,
+    ...(e.supersetWithNext && { supersetWithNext: true }),
     sets: e.sets.map((s) =>
       compact({ kind: s.kind, targetWeightKg: s.weightKg, targetReps: s.reps }),
     ),
@@ -99,8 +101,16 @@ export function workoutDiffersFromTemplate(
   template: Pick<Template, 'exercises'>,
   workout: Pick<Workout, 'exercises'>,
 ): boolean {
+  // Rebuilt field by field so the order fields were stored in doesn't matter.
   const normalized = (exercises: TemplateExercise[]) =>
-    JSON.stringify(exercises.map((e) => ({ ...e, sets: e.sets.map(compact) })));
+    JSON.stringify(
+      exercises.map((e) => [
+        e.exerciseId,
+        e.restSeconds,
+        e.supersetWithNext === true,
+        e.sets.map((s) => [s.kind, s.targetWeightKg ?? null, s.targetReps ?? null]),
+      ]),
+    );
   return normalized(template.exercises) !== normalized(templateExercisesFromWorkout(workout));
 }
 

@@ -10,7 +10,9 @@ import {
   setRest,
   restAfterSet,
   setKind,
+  toggleSupersetWithNext,
   updateSet,
+  type SupersetPosition,
 } from '@/domain/exerciseList';
 import type { WeightUnit } from '@/domain/units';
 import {
@@ -25,6 +27,9 @@ import { startRestTimer } from '@/features/timer';
 import { platform } from '@/platform';
 import { Button } from '@/ui/Button';
 import { RestSelect } from '@/ui/RestSelect';
+import { supersetAction, supersetCardClass } from '@/ui/supersetStyle';
+import { SupersetTag } from '@/ui/SupersetTag';
+import { cx } from '@/lib/cx';
 import { workoutErrorMessage } from '../messages';
 import { SET_GRID, WorkoutSetRow } from './WorkoutSetRow';
 
@@ -36,6 +41,7 @@ type WorkoutExerciseCardProps = {
   count: number;
   exercise: Exercise | undefined;
   previous: PreviousSets | undefined;
+  superset: SupersetPosition;
   unit: WeightUnit;
   onError: (message: string) => void;
 };
@@ -45,7 +51,7 @@ const changeExercises = (fn: (list: Exercises) => Exercises) =>
   updateActiveWorkout((w) => ({ ...w, exercises: fn(w.exercises) }));
 
 export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
-  const { entry, index, count, exercise, previous, unit, onError } = props;
+  const { entry, index, count, exercise, previous, superset, unit, onError } = props;
   const [menuOpen, setMenuOpen] = useState(false);
   const [missing, setMissing] = useState<{ set: number; field: 'weight' | 'reps' } | null>(null);
   const labels = setLabels(entry.sets);
@@ -88,9 +94,15 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
   };
 
   return (
-    <section aria-label={name} className="bg-surface flex flex-col gap-2 rounded-2xl p-3">
+    <section
+      aria-label={name}
+      className={cx('bg-surface flex flex-col gap-2 rounded-2xl p-3', supersetCardClass(superset))}
+    >
       <div className="flex items-center gap-2">
-        <h2 className="text-accent min-w-0 flex-1 truncate font-semibold">{name}</h2>
+        <div className="min-w-0 flex-1">
+          <SupersetTag position={superset} />
+          <h2 className="text-accent truncate font-semibold">{name}</h2>
+        </div>
         <button
           type="button"
           aria-label={`${name} options`}
@@ -101,10 +113,14 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
         </button>
       </div>
 
-      <RestSelect
-        seconds={entry.restSeconds}
-        onChange={(seconds) => run(changeExercises((list) => setRest(list, index, seconds)))}
-      />
+      {entry.supersetWithNext ? (
+        <p className="text-muted flex h-9 items-center text-sm">No rest: next exercise follows</p>
+      ) : (
+        <RestSelect
+          seconds={entry.restSeconds}
+          onChange={(seconds) => run(changeExercises((list) => setRest(list, index, seconds)))}
+        />
+      )}
 
       <div className={`${SET_GRID} text-muted text-center text-xs font-semibold uppercase`}>
         <span>Set</span>
@@ -168,6 +184,9 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
             disabled: index === count - 1,
             onSelect: () => run(changeExercises((list) => moveExercise(list, index, index + 1))),
           },
+          supersetAction(entry.supersetWithNext === true, index === count - 1, () =>
+            run(changeExercises((list) => toggleSupersetWithNext(list, index))),
+          ),
           {
             label: 'Remove exercise',
             danger: true,

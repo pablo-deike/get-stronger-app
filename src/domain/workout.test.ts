@@ -255,3 +255,45 @@ describe('drop sets', () => {
     ]);
   });
 });
+
+describe('supersets in workouts', () => {
+  const template: Template = {
+    id: 't',
+    name: 'Arms',
+    createdAt: 0,
+    updatedAt: 0,
+    exerciseIds: ['curl', 'pushdown', 'dip'],
+    exercises: [
+      { exerciseId: 'curl', restSeconds: 60, sets: [{ kind: 'working' }], supersetWithNext: true },
+      { exerciseId: 'pushdown', restSeconds: 90, sets: [{ kind: 'working' }] },
+      { exerciseId: 'dip', restSeconds: 90, sets: [{ kind: 'working' }] },
+    ],
+  };
+
+  it('starts with the template supersets', () => {
+    const w = startWorkout({ id: 'w', now: 0, template });
+    expect(w.exercises.map((e) => e.supersetWithNext ?? false)).toEqual([true, false, false]);
+  });
+
+  it('keeps supersets whole when finishing drops an untouched exercise', () => {
+    const w = startWorkout({ id: 'w', now: 0, template });
+    const done = { kind: 'working' as const, weightKg: 20, reps: 10, completed: true };
+    const exercises = [
+      {
+        ...w.exercises[0],
+        exerciseId: 'curl',
+        restSeconds: 60,
+        sets: [done],
+        supersetWithNext: true as const,
+      },
+      { exerciseId: 'pushdown', restSeconds: 90, sets: [set()] },
+      { exerciseId: 'dip', restSeconds: 90, sets: [done] },
+    ];
+    const r = finishWorkout({ ...w, exercises }, 1);
+    if (!r.ok) throw new Error('expected finish');
+    expect(r.workout.exercises.map((e) => [e.exerciseId, e.supersetWithNext ?? false])).toEqual([
+      ['curl', false],
+      ['dip', false],
+    ]);
+  });
+});

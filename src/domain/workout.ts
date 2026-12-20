@@ -2,6 +2,7 @@ import {
   DEFAULT_REST_SECONDS,
   exerciseIdsOf,
   indexWithinKind,
+  keepExercises,
   updateSet,
   type SetKind,
 } from './exerciseList';
@@ -20,6 +21,7 @@ export type WorkoutExercise = {
   exerciseId: string;
   restSeconds: number;
   sets: WorkoutSet[];
+  supersetWithNext?: true;
 };
 
 export type WorkoutStatus = 'active' | 'finished';
@@ -49,6 +51,7 @@ export function startWorkout(args: { id: string; now: number; template?: Templat
   const exercises: WorkoutExercise[] = (template?.exercises ?? []).map((e) => ({
     exerciseId: e.exerciseId,
     restSeconds: e.restSeconds,
+    ...(e.supersetWithNext && { supersetWithNext: true }),
     sets: e.sets.map((s) => ({
       kind: s.kind,
       weightKg: s.targetWeightKg,
@@ -156,9 +159,10 @@ export function finishWorkout(
   workout: Workout,
   now: number,
 ): { ok: true; workout: Workout } | { ok: false; error: 'no_completed_sets' } {
-  const exercises = workout.exercises
-    .map((e) => ({ ...e, sets: e.sets.filter((s) => s.completed) }))
-    .filter((e) => e.sets.length > 0);
+  const exercises = keepExercises(
+    workout.exercises.map((e) => ({ ...e, sets: e.sets.filter((s) => s.completed) })),
+    (e) => e.sets.length > 0,
+  );
   if (exercises.length === 0) return { ok: false, error: 'no_completed_sets' };
   return {
     ok: true,

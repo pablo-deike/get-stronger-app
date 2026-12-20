@@ -5,11 +5,14 @@ import {
   indexWithinKind,
   moveExercise,
   removeExercise,
+  keepExercises,
   removeSet,
   setLabels,
   restAfterSet,
   setKind,
   setRest,
+  supersetPosition,
+  toggleSupersetWithNext,
   updateSet,
   type ExerciseEntry,
   type SetKind,
@@ -105,5 +108,54 @@ function kinds3(kinds: SetKind[]): S[] {
 describe('exerciseIdsOf', () => {
   it('deduplicates in order', () => {
     expect(exerciseIdsOf([entry('b'), entry('a'), entry('b')])).toEqual(['b', 'a']);
+  });
+});
+
+describe('supersets', () => {
+  const ids = (list: readonly ExerciseEntry<S>[]) =>
+    list.map((e) => e.exerciseId + (e.supersetWithNext ? '→' : '')).join(' ');
+  const linked = (spec: string) =>
+    spec.split(' ').map((token) => ({
+      ...entry(token.replace('→', '')),
+      ...(token.endsWith('→') && { supersetWithNext: true as const }),
+    }));
+
+  it('links and unlinks with the next exercise, never from the last', () => {
+    const list = linked('a b c');
+    expect(ids(toggleSupersetWithNext(list, 0))).toBe('a→ b c');
+    expect(ids(toggleSupersetWithNext(linked('a→ b c'), 0))).toBe('a b c');
+    expect(ids(toggleSupersetWithNext(list, 2))).toBe('a b c');
+    expect('supersetWithNext' in (toggleSupersetWithNext(linked('a→ b'), 0)[0] ?? {})).toBe(false);
+  });
+
+  it('describes each exercise position for drawing the group', () => {
+    const list = linked('a→ b→ c d');
+    expect(list.map((_, i) => supersetPosition(list, i))).toEqual([
+      { inSuperset: true, first: true, last: false },
+      { inSuperset: true, first: false, last: false },
+      { inSuperset: true, first: false, last: true },
+      { inSuperset: false, first: true, last: true },
+    ]);
+  });
+
+  it('closes the gap when a superset member is removed', () => {
+    expect(ids(removeExercise(linked('a→ b→ c d'), 1))).toBe('a→ c d');
+    expect(ids(removeExercise(linked('a→ b→ c d'), 2))).toBe('a→ b d');
+    expect(ids(removeExercise(linked('a→ b d'), 1))).toBe('a d');
+    expect(ids(keepExercises(linked('a→ b→ c'), (e) => e.exerciseId === 'a'))).toBe('a');
+  });
+
+  it('takes a moved exercise out of its superset', () => {
+    expect(ids(moveExercise(linked('a→ b c'), 0, 2))).toBe('b c a');
+    expect(ids(moveExercise(linked('a→ b→ c d'), 3, 0))).toBe('d a→ b→ c');
+    expect(ids(moveExercise(linked('a b→ c d'), 0, 1))).toBe('b a c d');
+    expect(ids(moveExercise(linked('a b→ c'), 0, 2))).toBe('b→ c a');
+  });
+
+  it('rests only after the last exercise of a superset', () => {
+    const [a, b] = linked('a→ b');
+    if (!a || !b) throw new Error('fixture');
+    expect(restAfterSet(a, 0)).toBe(0);
+    expect(restAfterSet(b, 0)).toBe(120);
   });
 });

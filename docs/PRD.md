@@ -102,6 +102,7 @@ Priority: **M** = Must (v1), **S** = Should (v1 if cheap), **C** = Could (later)
 | WO-13 | A free-text note per workout.                                                                                                                                                                                                          | S   |
 | WO-14 | Finish summary: duration, total volume, number of sets and any new bests.                                                                                                                                                              | S   |
 | WO-15 | **Drop sets**: a set can be a warm-up (W), working set (1, 2…) or drop set (D). No rest timer before a drop set; drop sets add volume but never set records.                                                                           | S   |
+| WO-16 | **Supersets**: link an exercise with the next one (templates and workouts). Linked exercises are done back to back: rest starts only after the last exercise of the superset. Moving an exercise takes it out of its superset.         | S   |
 
 ### 3.4 History
 
@@ -178,6 +179,7 @@ type TemplateExercise = {
   exerciseId: string;
   restSeconds: number;
   sets: TemplateSet[]; // ordered
+  supersetWithNext?: true; // consecutive linked exercises form a superset
 };
 
 type TemplateSet = {
@@ -201,6 +203,7 @@ type WorkoutExercise = {
   exerciseId: string;
   restSeconds: number;
   sets: WorkoutSet[];
+  supersetWithNext?: true;
 };
 
 type WorkoutSet = {

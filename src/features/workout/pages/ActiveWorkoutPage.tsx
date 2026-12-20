@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { supersetPosition } from '@/domain/exerciseList';
 import { Link, useNavigate } from 'react-router';
 import { cancelActiveWorkout, updateActiveWorkout } from '@/db/workoutRepository';
 import { newWorkoutExercise } from '@/domain/workout';
@@ -70,6 +71,7 @@ export function ActiveWorkoutPage() {
             count={workout.exercises.length}
             exercise={exercises?.get(entry.exerciseId)}
             previous={previous?.get(entry.exerciseId)}
+            superset={supersetPosition(workout.exercises, index)}
             unit={unit}
             onError={setError}
           />

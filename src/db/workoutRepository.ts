@@ -1,3 +1,4 @@
+import { keepExercises } from '@/domain/exerciseList';
 import {
   finishWorkout,
   previousSetsOf,
@@ -125,16 +126,17 @@ export async function deleteFinishedWorkout(id: string): Promise<void> {
  * counts as done; exercises left without sets are dropped.
  */
 export async function saveFinishedWorkout(workout: Workout): Promise<Workout> {
-  const exercises = workout.exercises
-    .map((e) => ({
+  const exercises = keepExercises(
+    workout.exercises.map((e) => ({
       ...e,
       sets: e.sets.map((s) => ({
         ...s,
         completed: true,
         completedAt: s.completedAt ?? workout.finishedAt,
       })),
-    }))
-    .filter((e) => e.sets.length > 0);
+    })),
+    (e) => e.sets.length > 0,
+  );
   if (exercises.length === 0) throw new WorkoutError('no_completed_sets');
   return db.transaction('rw', db.workouts, async () => {
     const stored = await db.workouts.get(workout.id);

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { supersetPosition } from '@/domain/exerciseList';
 import { useNavigate } from 'react-router';
 import { saveTemplate } from '@/db/templateRepository';
 import { ExercisePicker, useExerciseLookup } from '@/features/exercises';
@@ -90,6 +91,7 @@ export function TemplateEditor({ initial, backTo }: TemplateEditorProps) {
             index={index}
             count={draft.exercises.length}
             exercise={exercises?.get(entry.exerciseId)}
+            superset={supersetPosition(draft.exercises, index)}
             unit={unit}
             update={update}
           />

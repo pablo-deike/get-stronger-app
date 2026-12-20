@@ -1,4 +1,8 @@
 import { useState, type ReactNode } from 'react';
+import { supersetPosition } from '@/domain/exerciseList';
+import { cx } from '@/lib/cx';
+import { supersetCardClass } from '@/ui/supersetStyle';
+import { SupersetTag } from '@/ui/SupersetTag';
 import { Link, useNavigate, useParams } from 'react-router';
 import { deleteTemplate, duplicateTemplate } from '@/db/templateRepository';
 import { useExerciseLookup } from '@/features/exercises';
@@ -68,7 +72,14 @@ export function TemplatePage({ renderStart }: TemplatePageProps) {
             )
             .filter(Boolean);
           return (
-            <li key={i} className="bg-surface rounded-xl p-3">
+            <li
+              key={i}
+              className={cx(
+                'bg-surface rounded-xl p-3',
+                supersetCardClass(supersetPosition(template.exercises, i)),
+              )}
+            >
+              <SupersetTag position={supersetPosition(template.exercises, i)} />
               <p className="font-medium">
                 {exercises?.get(entry.exerciseId)?.name ?? 'Unknown exercise'}
               </p>
@@ -76,7 +87,8 @@ export function TemplatePage({ renderStart }: TemplatePageProps) {
                 {working.length} set{working.length === 1 ? '' : 's'}
                 {warmups > 0 && ` + ${warmups} warm-up`}
                 {drops > 0 && ` + ${drops} drop`}
-                {' · '}Rest {formatRest(entry.restSeconds)}
+                {' · '}
+                {entry.supersetWithNext ? 'No rest' : `Rest ${formatRest(entry.restSeconds)}`}
               </p>
               {targets.length > 0 && (
                 <p className="text-muted text-sm">

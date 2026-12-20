@@ -8,13 +8,18 @@ import {
   setLabels,
   setRest,
   setKind,
+  toggleSupersetWithNext,
   updateSet,
+  type SupersetPosition,
 } from '@/domain/exerciseList';
 import { newTemplateSet, type TemplateExercise } from '@/domain/template';
 import type { WeightUnit } from '@/domain/units';
 import { ActionSheet } from '@/ui/ActionSheet';
 import { Button } from '@/ui/Button';
 import { RestSelect } from '@/ui/RestSelect';
+import { supersetAction, supersetCardClass } from '@/ui/supersetStyle';
+import { SupersetTag } from '@/ui/SupersetTag';
+import { cx } from '@/lib/cx';
 import { WeightRepsRow } from '@/ui/WeightRepsRow';
 
 type Update = (fn: (exercises: TemplateExercise[]) => TemplateExercise[]) => void;
@@ -24,21 +29,28 @@ type TemplateExerciseCardProps = {
   index: number;
   count: number;
   exercise: Exercise | undefined;
+  superset: SupersetPosition;
   unit: WeightUnit;
   update: Update;
 };
 
 export function TemplateExerciseCard(props: TemplateExerciseCardProps) {
-  const { entry, index, count, exercise, unit, update } = props;
+  const { entry, index, count, exercise, superset, unit, update } = props;
   const [menuOpen, setMenuOpen] = useState(false);
   const labels = setLabels(entry.sets);
   const name = exercise?.name ?? 'Unknown exercise';
   const weightHeader = exercise?.trackingType === 'bodyweight' ? `+${unit}` : unit;
 
   return (
-    <section aria-label={name} className="bg-surface flex flex-col gap-2 rounded-2xl p-3">
+    <section
+      aria-label={name}
+      className={cx('bg-surface flex flex-col gap-2 rounded-2xl p-3', supersetCardClass(superset))}
+    >
       <div className="flex items-center gap-2">
-        <h2 className="text-accent min-w-0 flex-1 truncate font-semibold">{name}</h2>
+        <div className="min-w-0 flex-1">
+          <SupersetTag position={superset} />
+          <h2 className="text-accent truncate font-semibold">{name}</h2>
+        </div>
         <button
           type="button"
           aria-label={`${name} options`}
@@ -49,10 +61,14 @@ export function TemplateExerciseCard(props: TemplateExerciseCardProps) {
         </button>
       </div>
 
-      <RestSelect
-        seconds={entry.restSeconds}
-        onChange={(seconds) => update((list) => setRest(list, index, seconds))}
-      />
+      {entry.supersetWithNext ? (
+        <p className="text-muted flex h-9 items-center text-sm">No rest: next exercise follows</p>
+      ) : (
+        <RestSelect
+          seconds={entry.restSeconds}
+          onChange={(seconds) => update((list) => setRest(list, index, seconds))}
+        />
+      )}
 
       <div className="text-muted grid grid-cols-[3rem_1fr_1fr] gap-2 text-center text-xs font-semibold uppercase">
         <span>Set</span>
@@ -103,6 +119,9 @@ export function TemplateExerciseCard(props: TemplateExerciseCardProps) {
             disabled: index === count - 1,
             onSelect: () => update((list) => moveExercise(list, index, index + 1)),
           },
+          supersetAction(entry.supersetWithNext === true, index === count - 1, () =>
+            update((list) => toggleSupersetWithNext(list, index)),
+          ),
           {
             label: 'Remove exercise',
             danger: true,

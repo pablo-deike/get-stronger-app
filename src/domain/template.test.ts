@@ -146,3 +146,28 @@ describe('workout -> template', () => {
     expect(workoutDiffersFromTemplate({ exercises: [first, first] }, workout)).toBe(true);
   });
 });
+
+describe('supersets in templates', () => {
+  it('are carried back from a workout and count as a difference', () => {
+    const sets = [{ kind: 'working' as const, weightKg: 20, reps: 10, completed: true }];
+    const workout = {
+      exercises: [
+        { exerciseId: 'curl', restSeconds: 60, sets, supersetWithNext: true as const },
+        { exerciseId: 'pushdown', restSeconds: 60, sets },
+      ],
+    };
+    const exercises = templateExercisesFromWorkout(workout);
+    expect(exercises.map((e) => e.supersetWithNext ?? false)).toEqual([true, false]);
+    expect(workoutDiffersFromTemplate({ exercises }, workout)).toBe(false);
+    // Stored with fields in a different order (as the editor writes them): still equal.
+    const reordered = exercises.map(({ sets, exerciseId, restSeconds, ...rest }) => ({
+      sets,
+      restSeconds,
+      exerciseId,
+      ...rest,
+    }));
+    expect(workoutDiffersFromTemplate({ exercises: reordered }, workout)).toBe(false);
+    const unlinked = exercises.map((e) => ({ ...e, supersetWithNext: undefined }));
+    expect(workoutDiffersFromTemplate({ exercises: unlinked }, workout)).toBe(true);
+  });
+});

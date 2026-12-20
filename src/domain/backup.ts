@@ -72,7 +72,11 @@ const isWorkoutSet = (v: unknown) =>
   optional(v.completedAt, isNum);
 
 const isExerciseEntry = (isSet: (v: unknown) => boolean) => (v: unknown) =>
-  isObj(v) && isStr(v.exerciseId) && isAmount(v.restSeconds) && arrayOf(v.sets, isSet);
+  isObj(v) &&
+  isStr(v.exerciseId) &&
+  isAmount(v.restSeconds) &&
+  arrayOf(v.sets, isSet) &&
+  optional(v.supersetWithNext, (x) => x === true);
 
 const isTemplate = (v: unknown) =>
   isObj(v) &&
