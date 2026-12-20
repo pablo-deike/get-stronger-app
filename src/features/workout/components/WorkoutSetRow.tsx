@@ -10,7 +10,7 @@ import type { SetValues, WorkoutSet } from '@/domain/workout';
 import { cx } from '@/lib/cx';
 import { ActionSheet } from '@/ui/ActionSheet';
 import { NumberInput } from '@/ui/NumberInput';
-import { formatSetValues } from '../format';
+import { formatSetValues } from '@/domain/formatSet';
 
 export const SET_GRID =
   'grid grid-cols-[2.5rem_minmax(0,1fr)_4.5rem_4rem_2.75rem] items-center gap-2';

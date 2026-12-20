@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatSetValues } from './format';
+import { formatSetValues } from './formatSet';
 
 describe('formatSetValues', () => {
   it('formats weighted, added-weight and bodyweight sets', () => {

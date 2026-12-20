@@ -7,6 +7,10 @@ import { buttonClass } from '@/ui/buttonClass';
 import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import { EmptyState } from '@/ui/EmptyState';
 import { PageHeader } from '@/ui/PageHeader';
+import { useWeightUnit } from '@/features/settings';
+import { ExerciseHistoryList } from '../components/ExerciseHistoryList';
+import { ExerciseRecordsCard } from '../components/ExerciseRecordsCard';
+import { useExerciseHistory } from '../hooks/useExerciseHistory';
 import { useExercise, useExerciseInUse } from '../hooks/useExercises';
 import { saveWithMessage } from '../saveError';
 
@@ -15,6 +19,8 @@ export function ExerciseDetailPage() {
   const navigate = useNavigate();
   const exercise = useExercise(id);
   const inUse = useExerciseInUse(id);
+  const history = useExerciseHistory(id);
+  const unit = useWeightUnit();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,6 +33,8 @@ export function ExerciseDetailPage() {
       </>
     );
   }
+
+  const bodyweight = exercise.trackingType === 'bodyweight';
 
   const remove = async () => {
     setConfirming(false);
@@ -73,8 +81,16 @@ export function ExerciseDetailPage() {
         ))}
       </dl>
 
-      <h2 className="mt-6 mb-1 text-lg font-bold">History</h2>
-      <EmptyState>No workouts with this exercise yet.</EmptyState>
+      <h2 className="mt-6 mb-2 text-lg font-bold">History</h2>
+      {history && history.sessions.length === 0 && (
+        <EmptyState>No workouts with this exercise yet.</EmptyState>
+      )}
+      {history && history.sessions.length > 0 && (
+        <div className="mb-6 flex flex-col gap-3">
+          <ExerciseRecordsCard records={history.records} unit={unit} bodyweight={bodyweight} />
+          <ExerciseHistoryList sessions={history.sessions} unit={unit} bodyweight={bodyweight} />
+        </div>
+      )}
 
       {error && <p className="text-danger mb-2 text-sm">{error}</p>}
       {exercise.archived ? (

@@ -6,7 +6,7 @@ import { workoutStats, type Workout } from '@/domain/workout';
 import { useExerciseLookup } from '@/features/exercises';
 import { useWeightUnit } from '@/features/settings';
 import { formatMinutes } from '@/lib/time';
-import { formatSetValues } from '../format';
+import { formatSetValues } from '@/domain/formatSet';
 import { useNewRecords } from '../hooks/useNewRecords';
 
 const recordLabels: Record<RecordKind, string> = {

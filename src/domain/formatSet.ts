@@ -1,5 +1,5 @@
-import { formatWeight, type WeightUnit } from '@/domain/units';
-import type { SetValues } from '@/domain/workout';
+import { formatWeight, type WeightUnit } from './units';
+import type { SetValues } from './workout';
 
 /** "80×8", "+10×8" (bodyweight with added weight), "12 reps" (bodyweight only). */
 export function formatSetValues(values: SetValues, unit: WeightUnit, bodyweight: boolean): string {
