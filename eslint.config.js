@@ -63,8 +63,12 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['react', 'react-*', 'dexie', 'dexie-*', '@capacitor/*', '@/*', '!@/domain/*'],
-              message: 'src/domain must stay pure: no React, Dexie, Capacitor or app imports.',
+              group: ['react', 'react-*', 'dexie', 'dexie-*', '@capacitor/*'],
+              message: 'src/domain must stay pure: no React, Dexie or Capacitor.',
+            },
+            {
+              regex: '^@/(?!domain/|lib/)',
+              message: 'src/domain may only import from src/domain and src/lib.',
             },
           ],
         },
