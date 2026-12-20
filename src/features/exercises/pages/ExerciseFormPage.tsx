@@ -3,6 +3,7 @@ import { createExercise, updateExercise } from '@/db/exerciseRepository';
 import type { ExerciseInput } from '@/domain/exercise';
 import { EmptyState } from '@/ui/EmptyState';
 import { PageHeader } from '@/ui/PageHeader';
+import { useGoBack } from '@/ui/useGoBack';
 import { ExerciseForm } from '../components/ExerciseForm';
 import { useExercise } from '../hooks/useExercises';
 import { saveWithMessage } from '../saveError';
@@ -18,6 +19,7 @@ export function ExerciseFormPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const existing = useExercise(id);
+  const goBack = useGoBack(id ? `/exercises/${encodeURIComponent(id)}` : '/exercises');
 
   if (id && existing === undefined) return null; // loading
   if (id && existing === null) {
@@ -31,10 +33,13 @@ export function ExerciseFormPage() {
 
   const onSubmit = (input: ExerciseInput) =>
     saveWithMessage(async () => {
-      const saved = existing
-        ? await updateExercise(existing.id, input)
-        : await createExercise(input);
-      void navigate(`/exercises/${encodeURIComponent(saved.id)}`, { replace: true });
+      if (existing) {
+        await updateExercise(existing.id, input);
+        goBack(); // back to the detail page it came from
+      } else {
+        const created = await createExercise(input);
+        void navigate(`/exercises/${encodeURIComponent(created.id)}`, { replace: true });
+      }
     });
 
   return (

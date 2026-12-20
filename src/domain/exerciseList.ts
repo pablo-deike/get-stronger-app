@@ -1,4 +1,5 @@
 import { moveItem, removeAt, updateAt } from '@/lib/list';
+import { formatRest } from '@/lib/time';
 
 /**
  * Operations shared by templates and workouts: both are an ordered list of
@@ -79,6 +80,11 @@ export function exerciseIdsOf(entries: readonly { exerciseId: string }[]): strin
   return [...new Set(entries.map((e) => e.exerciseId))];
 }
 
-export const REST_OPTIONS_SECONDS = [
+const REST_OPTIONS_SECONDS = [
   0, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240, 270, 300, 360, 420, 480, 600,
 ];
+
+/** Rest choices for selects, keyed by seconds: { "90": "1:30", … }. */
+export const REST_OPTIONS: Readonly<Record<string, string>> = Object.fromEntries(
+  REST_OPTIONS_SECONDS.map((s) => [String(s), formatRest(s)]),
+);

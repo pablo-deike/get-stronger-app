@@ -1,29 +1,25 @@
 import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router';
 import { ChevronIcon } from './ChevronIcon';
+import { useGoBack } from './useGoBack';
 
 type PageHeaderProps = {
   title: string;
   /** Show a back button that goes to the previous page (or `backTo` if there is none). */
   backTo?: string;
+  /** Replaces the default back behaviour (e.g. to confirm discarding changes). */
+  onBack?: () => void;
   actions?: ReactNode;
 };
 
-export function PageHeader({ title, backTo, actions }: PageHeaderProps) {
-  const navigate = useNavigate();
-  const goBack = () => {
-    // Opened via a deep link there is no in-app page to return to.
-    const hasHistory = (window.history.state as { idx?: number } | null)?.idx;
-    if (hasHistory) void navigate(-1);
-    else if (backTo) void navigate(backTo, { replace: true });
-  };
+export function PageHeader({ title, backTo, onBack, actions }: PageHeaderProps) {
+  const goBack = useGoBack(backTo);
 
   return (
     <header className="bg-bg sticky top-0 z-10 -mx-4 flex min-h-16 items-center gap-2 px-4">
       {backTo && (
         <button
           type="button"
-          onClick={goBack}
+          onClick={onBack ?? goBack}
           aria-label="Back"
           className="text-accent -ml-3 flex size-12 items-center justify-center rounded-xl"
         >

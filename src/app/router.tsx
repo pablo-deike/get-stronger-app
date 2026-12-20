@@ -2,6 +2,7 @@ import { createHashRouter, Navigate } from 'react-router';
 import { ExerciseDetailPage, ExerciseFormPage, ExercisesPage } from '@/features/exercises';
 import { HistoryPage } from '@/features/history';
 import { SettingsPage } from '@/features/settings';
+import { TemplateEditorPage, TemplatePage } from '@/features/templates';
 import { WorkoutPage } from '@/features/workout';
 import { AppLayout } from './AppLayout';
 
@@ -13,6 +14,9 @@ export const router = createHashRouter([
     children: [
       { index: true, element: <Navigate to="/workout" replace /> },
       { path: 'workout', element: <WorkoutPage /> },
+      { path: 'templates/new', element: <TemplateEditorPage /> },
+      { path: 'templates/:id', element: <TemplatePage /> },
+      { path: 'templates/:id/edit', element: <TemplateEditorPage /> },
       { path: 'history', element: <HistoryPage /> },
       { path: 'exercises', element: <ExercisesPage /> },
       { path: 'exercises/new', element: <ExerciseFormPage /> },
