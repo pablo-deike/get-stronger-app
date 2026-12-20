@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+/* Design tokens: the single place colors are defined (see CLAUDE.md). */
+@theme {
+  --color-bg: #0b0d10;
+  --color-surface: #161a1f;
+  --color-surface-raised: #1f242b;
+  --color-border: #2a3038;
+  --color-text: #e8eaed;
+  --color-muted: #8b939e;
+  --color-accent: #4f8cff;
+  --color-success: #3ccf91;
+  --color-danger: #ff5c5c;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  -webkit-tap-highlight-color: transparent;
+}

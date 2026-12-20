@@ -1,0 +1,21 @@
+import { createHashRouter, Navigate } from 'react-router';
+import { ExercisesPage } from '@/features/exercises';
+import { HistoryPage } from '@/features/history';
+import { SettingsPage } from '@/features/settings';
+import { WorkoutPage } from '@/features/workout';
+import { AppLayout } from './AppLayout';
+
+// Hash routing works unchanged inside the Capacitor WebView and on static
+// hosting under a sub-path (GitHub Pages), with no server rewrites needed.
+export const router = createHashRouter([
+  {
+    element: <AppLayout />,
+    children: [
+      { index: true, element: <Navigate to="/workout" replace /> },
+      { path: 'workout', element: <WorkoutPage /> },
+      { path: 'history', element: <HistoryPage /> },
+      { path: 'exercises', element: <ExercisesPage /> },
+      { path: 'settings', element: <SettingsPage /> },
+    ],
+  },
+]);
