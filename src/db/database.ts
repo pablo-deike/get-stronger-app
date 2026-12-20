@@ -1,13 +1,19 @@
 import { Dexie, type EntityTable } from 'dexie';
 import type { Exercise } from '@/domain/exercise';
+import type { RestTimer } from '@/domain/restTimer';
 import type { Template } from '@/domain/template';
 import type { Workout } from '@/domain/workout';
 import { seedExercises } from './seedExercises';
+
+/** Single-row values (settings, the running rest timer), keyed by name. */
+export type KeyValueRows = { restTimer: RestTimer };
+export type KeyValue = { key: string; value: unknown };
 
 export class GymDatabase extends Dexie {
   declare exercises: EntityTable<Exercise, 'id'>;
   declare templates: EntityTable<Template, 'id'>;
   declare workouts: EntityTable<Workout, 'id'>;
+  declare kv: EntityTable<KeyValue, 'key'>;
 
   constructor(name = 'get-stronger') {
     super(name);
@@ -17,6 +23,7 @@ export class GymDatabase extends Dexie {
       templates: 'id, name, *exerciseIds',
       workouts: 'id, status, startedAt, *exerciseIds',
     });
+    this.version(2).stores({ kv: 'key' });
     this.on('populate', (tx) => tx.table('exercises').bulkAdd(seedExercises(Date.now())));
   }
 }

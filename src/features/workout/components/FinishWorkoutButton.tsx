@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { finishActiveWorkout } from '@/db/workoutRepository';
 import { incompleteSetCount, type Workout } from '@/domain/workout';
+import { stopRestTimer } from '@/features/timer';
 import { Button } from '@/ui/Button';
 import { ConfirmDialog } from '@/ui/ConfirmDialog';
 import { workoutErrorMessage } from '../messages';
@@ -22,6 +23,7 @@ export function FinishWorkoutButton({ workout }: { workout: Workout }) {
     setDialog(null);
     try {
       const done = await finishActiveWorkout();
+      await stopRestTimer();
       void navigate(`/workout/summary/${done.id}`, { replace: true });
     } catch (e) {
       setError(workoutErrorMessage(e));

@@ -4,6 +4,7 @@ import { cancelActiveWorkout, updateActiveWorkout } from '@/db/workoutRepository
 import { newWorkoutExercise } from '@/domain/workout';
 import { ExercisePicker, useExerciseLookup } from '@/features/exercises';
 import { useWeightUnit } from '@/features/settings';
+import { stopRestTimer } from '@/features/timer';
 import { Button } from '@/ui/Button';
 import { buttonClass } from '@/ui/buttonClass';
 import { ConfirmDialog } from '@/ui/ConfirmDialog';
@@ -108,7 +109,9 @@ export function ActiveWorkoutPage() {
         danger
         onConfirm={() => {
           setConfirmCancel(false);
-          void cancelActiveWorkout().then(() => navigate('/workout', { replace: true }));
+          void cancelActiveWorkout()
+            .then(() => stopRestTimer())
+            .then(() => navigate('/workout', { replace: true }));
         }}
         onCancel={() => setConfirmCancel(false)}
       />

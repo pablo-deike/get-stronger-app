@@ -7,6 +7,7 @@ import {
   removeExercise,
   removeSet,
   setLabels,
+  setRest,
   toggleWarmup,
   updateSet,
 } from '@/domain/exerciseList';
@@ -19,7 +20,10 @@ import {
   type WorkoutExercise,
 } from '@/domain/workout';
 import { ActionSheet } from '@/ui/ActionSheet';
+import { startRestTimer } from '@/features/timer';
+import { platform } from '@/platform';
 import { Button } from '@/ui/Button';
+import { RestSelect } from '@/ui/RestSelect';
 import { workoutErrorMessage } from '../messages';
 import { SET_GRID, WorkoutSetRow } from './WorkoutSetRow';
 
@@ -50,7 +54,9 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
   const run = (p: Promise<unknown>) =>
     void p.catch((e: unknown) => onError(workoutErrorMessage(e)));
 
-  const toggleComplete = (setIndex: number) =>
+  const toggleComplete = (setIndex: number) => {
+    // Inside the tap, so the browser allows audio and permission prompts.
+    void platform.prepareAlerts().catch(() => undefined);
     void updateActiveWorkout((w) => {
       const sets = w.exercises[index]?.sets ?? [];
       const result = toggleSetCompleted(w, index, setIndex, {
@@ -61,7 +67,11 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
       if (!result.ok) throw new WorkoutError(result.error);
       return result.workout;
     }).then(
-      () => setMissing(null),
+      (w) => {
+        setMissing(null);
+        const done = w.exercises[index]?.sets[setIndex]?.completed;
+        if (done) void startRestTimer(w.exercises[index]?.restSeconds ?? 0, name);
+      },
       (e: unknown) => {
         if (
           e instanceof WorkoutError &&
@@ -71,6 +81,7 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
         } else onError(workoutErrorMessage(e));
       },
     );
+  };
 
   return (
     <section aria-label={name} className="bg-surface flex flex-col gap-2 rounded-2xl p-3">
@@ -85,6 +96,11 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
           ⋯
         </button>
       </div>
+
+      <RestSelect
+        seconds={entry.restSeconds}
+        onChange={(seconds) => run(changeExercises((list) => setRest(list, index, seconds)))}
+      />
 
       <div className={`${SET_GRID} text-muted text-center text-xs font-semibold uppercase`}>
         <span>Set</span>

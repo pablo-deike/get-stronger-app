@@ -5,7 +5,6 @@ import {
   moveExercise,
   removeExercise,
   removeSet,
-  REST_OPTIONS,
   setLabels,
   setRest,
   toggleWarmup,
@@ -15,6 +14,7 @@ import { newTemplateSet, type TemplateExercise } from '@/domain/template';
 import type { WeightUnit } from '@/domain/units';
 import { ActionSheet } from '@/ui/ActionSheet';
 import { Button } from '@/ui/Button';
+import { RestSelect } from '@/ui/RestSelect';
 import { WeightRepsRow } from '@/ui/WeightRepsRow';
 
 type Update = (fn: (exercises: TemplateExercise[]) => TemplateExercise[]) => void;
@@ -49,20 +49,10 @@ export function TemplateExerciseCard(props: TemplateExerciseCardProps) {
         </button>
       </div>
 
-      <label className="text-muted flex items-center gap-2 text-sm">
-        Rest
-        <select
-          value={String(entry.restSeconds)}
-          onChange={(e) => update((list) => setRest(list, index, Number(e.target.value)))}
-          className="bg-surface-raised text-text h-9 rounded-lg px-2"
-        >
-          {Object.entries(REST_OPTIONS).map(([value, text]) => (
-            <option key={value} value={value}>
-              {text}
-            </option>
-          ))}
-        </select>
-      </label>
+      <RestSelect
+        seconds={entry.restSeconds}
+        onChange={(seconds) => update((list) => setRest(list, index, seconds))}
+      />
 
       <div className="text-muted grid grid-cols-[3rem_1fr_1fr] gap-2 text-center text-xs font-semibold uppercase">
         <span>Set</span>

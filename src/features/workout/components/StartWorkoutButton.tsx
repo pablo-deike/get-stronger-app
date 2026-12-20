@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { cancelActiveWorkout, getActiveWorkout, startWorkout } from '@/db/workoutRepository';
+import { stopRestTimer } from '@/features/timer';
 import { Button } from '@/ui/Button';
 import type { ButtonVariant } from '@/ui/buttonClass';
 import { Modal } from '@/ui/Modal';
@@ -53,7 +54,9 @@ export function StartWorkoutButton({ templateId, label, variant }: StartWorkoutB
             variant="danger"
             onClick={() => {
               setConflict(false);
-              void cancelActiveWorkout().then(start);
+              void cancelActiveWorkout()
+                .then(() => stopRestTimer())
+                .then(start);
             }}
           >
             Discard and start new
