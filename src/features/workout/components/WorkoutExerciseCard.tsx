@@ -8,7 +8,8 @@ import {
   removeSet,
   setLabels,
   setRest,
-  toggleWarmup,
+  restAfterSet,
+  setKind,
   updateSet,
 } from '@/domain/exerciseList';
 import type { WeightUnit } from '@/domain/units';
@@ -69,8 +70,11 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
     }).then(
       (w) => {
         setMissing(null);
-        const done = w.exercises[index]?.sets[setIndex]?.completed;
-        if (done) void startRestTimer(w.exercises[index]?.restSeconds ?? 0, name);
+        const entry = w.exercises[index];
+        // No rest before a drop set (restAfterSet returns 0, which starts no timer).
+        if (entry?.sets[setIndex]?.completed) {
+          void startRestTimer(restAfterSet(entry, setIndex), name);
+        }
       },
       (e: unknown) => {
         if (
@@ -127,7 +131,9 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
             );
           }}
           onToggleComplete={() => toggleComplete(setIndex)}
-          onToggleWarmup={() => run(changeExercises((list) => toggleWarmup(list, index, setIndex)))}
+          onKindChange={(kind) =>
+            run(changeExercises((list) => setKind(list, index, setIndex, kind)))
+          }
           onRemove={() => {
             setMissing(null);
             run(changeExercises((list) => removeSet(list, index, setIndex)));

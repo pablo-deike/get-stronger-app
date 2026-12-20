@@ -3,6 +3,7 @@ import type { Exercise } from '@/domain/exercise';
 import type { RestTimer } from '@/domain/restTimer';
 import type { Settings } from '@/domain/settings';
 import type { Template } from '@/domain/template';
+import { upgradeSetKinds } from '@/domain/upgrades';
 import type { Workout } from '@/domain/workout';
 import { seedExercises } from './seedExercises';
 
@@ -25,6 +26,13 @@ export class GymDatabase extends Dexie {
       workouts: 'id, status, startedAt, *exerciseIds',
     });
     this.version(2).stores({ kv: 'key' });
+    // Sets: isWarmup flag → kind (warm-up / working / drop).
+    this.version(3)
+      .stores({})
+      .upgrade(async (tx) => {
+        await tx.table('templates').toCollection().modify(upgradeSetKinds);
+        await tx.table('workouts').toCollection().modify(upgradeSetKinds);
+      });
     this.on('populate', (tx) => tx.table('exercises').bulkAdd(seedExercises(Date.now())));
   }
 }

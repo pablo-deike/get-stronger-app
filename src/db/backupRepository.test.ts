@@ -21,7 +21,7 @@ async function logWorkout() {
       {
         exerciseId: 'seed:barbell-bench-press',
         restSeconds: 90,
-        sets: [{ isWarmup: false, weightKg: 80, reps: 5, completed: true }],
+        sets: [{ kind: 'working', weightKg: 80, reps: 5, completed: true }],
       },
     ],
   }));
@@ -46,7 +46,7 @@ describe('backup repository', () => {
     await saveTemplate({
       name: 'Push',
       exercises: [
-        { exerciseId: 'seed:barbell-bench-press', restSeconds: 90, sets: [{ isWarmup: false }] },
+        { exerciseId: 'seed:barbell-bench-press', restSeconds: 90, sets: [{ kind: 'working' }] },
       ],
     });
     const workout = await logWorkout();

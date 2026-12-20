@@ -2,10 +2,17 @@ import { moveItem, removeAt, updateAt } from '@/lib/list';
 import { formatRest } from '@/lib/time';
 
 /**
+ * Warm-ups prepare, working sets count, drop sets continue a working set at a
+ * lower weight without rest (they add volume but never set records).
+ */
+export const SET_KINDS = ['warmup', 'working', 'drop'] as const;
+export type SetKind = (typeof SET_KINDS)[number];
+export type SetLike = { kind: SetKind };
+
+/**
  * Operations shared by templates and workouts: both are an ordered list of
  * exercises, each with a rest time and an ordered list of sets.
  */
-export type SetLike = { isWarmup: boolean };
 export type ExerciseEntry<S extends SetLike> = {
   exerciseId: string;
   restSeconds: number;
@@ -32,13 +39,16 @@ export function setRest<S extends SetLike>(
   return updateAt(entries, index, (e) => ({ ...e, restSeconds }));
 }
 
-/** Appends a set built from the current last set (or from nothing). */
+/** Appends a set built from the last working set (or from nothing), as working sets repeat. */
 export function addSet<S extends SetLike>(
   entries: Entries<S>,
   index: number,
-  makeSet: (last: S | undefined) => S,
+  makeSet: (lastWorking: S | undefined) => S,
 ) {
-  return updateAt(entries, index, (e) => ({ ...e, sets: [...e.sets, makeSet(e.sets.at(-1))] }));
+  return updateAt(entries, index, (e) => ({
+    ...e,
+    sets: [...e.sets, makeSet(e.sets.findLast((s) => s.kind === 'working'))],
+  }));
 }
 
 export function removeSet<S extends SetLike>(entries: Entries<S>, index: number, setIndex: number) {
@@ -54,25 +64,34 @@ export function updateSet<S extends SetLike>(
   return updateAt(entries, index, (e) => ({ ...e, sets: updateAt(e.sets, setIndex, update) }));
 }
 
-export function toggleWarmup<S extends SetLike>(
+export function setKind<S extends SetLike>(
   entries: Entries<S>,
   index: number,
   setIndex: number,
+  kind: SetKind,
 ) {
-  return updateSet(entries, index, setIndex, (s) => ({ ...s, isWarmup: !s.isWarmup }));
+  return updateSet(entries, index, setIndex, (s) => ({ ...s, kind }));
 }
 
-/** Labels for set rows: warm-ups are "W", working sets are numbered 1, 2, 3… */
+/** Labels for set rows: warm-ups "W", drop sets "D", working sets numbered 1, 2, 3… */
 export function setLabels(sets: readonly SetLike[]): string[] {
   let n = 0;
-  return sets.map((s) => (s.isWarmup ? 'W' : String(++n)));
+  return sets.map((s) => (s.kind === 'warmup' ? 'W' : s.kind === 'drop' ? 'D' : String(++n)));
 }
 
-/** Position of a set among the sets of the same kind (warm-up vs working). */
+/** Position of a set among the sets of the same kind. */
 export function indexWithinKind(sets: readonly SetLike[], setIndex: number): number {
   const target = sets[setIndex];
   if (!target) return -1;
-  return sets.slice(0, setIndex).filter((s) => s.isWarmup === target.isWarmup).length;
+  return sets.slice(0, setIndex).filter((s) => s.kind === target.kind).length;
+}
+
+/**
+ * Rest to start after completing a set: none when a drop set follows, since a
+ * drop set is done straight away (WO-8).
+ */
+export function restAfterSet(entry: ExerciseEntry<SetLike>, setIndex: number): number {
+  return entry.sets[setIndex + 1]?.kind === 'drop' ? 0 : entry.restSeconds;
 }
 
 /** Unique exercise ids in order of first appearance (for the multi-entry index). */

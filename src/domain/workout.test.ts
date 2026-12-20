@@ -22,9 +22,9 @@ const template: Template = {
       exerciseId: 'bench',
       restSeconds: 90,
       sets: [
-        { isWarmup: true, targetWeightKg: 40, targetReps: 10 },
-        { isWarmup: false, targetWeightKg: 80, targetReps: 8 },
-        { isWarmup: false },
+        { kind: 'warmup', targetWeightKg: 40, targetReps: 10 },
+        { kind: 'working', targetWeightKg: 80, targetReps: 8 },
+        { kind: 'working' },
       ],
     },
   ],
@@ -34,7 +34,7 @@ const template: Template = {
 };
 
 const set = (over: Partial<WorkoutSet> = {}): WorkoutSet => ({
-  isWarmup: false,
+  kind: 'working',
   completed: false,
   ...over,
 });
@@ -53,9 +53,9 @@ describe('startWorkout', () => {
     expect(w.exerciseIds).toEqual(['bench']);
     expect(w.exercises[0]?.restSeconds).toBe(90);
     expect(w.exercises[0]?.sets).toEqual([
-      { isWarmup: true, weightKg: 40, reps: 10, completed: false },
-      { isWarmup: false, weightKg: 80, reps: 8, completed: false },
-      { isWarmup: false, weightKg: undefined, reps: undefined, completed: false },
+      { kind: 'warmup', weightKg: 40, reps: 10, completed: false },
+      { kind: 'working', weightKg: 80, reps: 8, completed: false },
+      { kind: 'working', weightKg: undefined, reps: undefined, completed: false },
     ]);
   });
 
@@ -71,7 +71,7 @@ describe('new exercises and sets', () => {
     expect(newWorkoutExercise('row', 60)).toEqual({
       exerciseId: 'row',
       restSeconds: 60,
-      sets: [{ isWarmup: false, completed: false }],
+      sets: [{ kind: 'working', completed: false }],
     });
   });
 
@@ -79,7 +79,6 @@ describe('new exercises and sets', () => {
     expect(newWorkoutSet(set({ weightKg: 80, reps: 8, completed: true, completedAt: 9 }))).toEqual(
       set({ weightKg: 80, reps: 8 }),
     );
-    expect(newWorkoutSet(set({ isWarmup: true, weightKg: 40, reps: 10 }))).toEqual(set());
     expect(newWorkoutSet(undefined)).toEqual(set());
   });
 });
@@ -89,7 +88,7 @@ describe('previous values', () => {
     exerciseId: 'bench',
     restSeconds: 90,
     sets: [
-      set({ isWarmup: true, weightKg: 40, reps: 10, completed: true }),
+      set({ kind: 'warmup', weightKg: 40, reps: 10, completed: true }),
       set({ weightKg: 80, reps: 8, completed: true }),
       set({ weightKg: 85, reps: 6, completed: true }),
       set({ weightKg: 90, reps: 1, completed: false }),
@@ -103,13 +102,14 @@ describe('previous values', () => {
         { weightKg: 80, reps: 8 },
         { weightKg: 85, reps: 6 },
       ],
+      drop: [],
     });
-    expect(previousSetsOf(undefined)).toEqual({ warmup: [], working: [] });
+    expect(previousSetsOf(undefined)).toEqual({ warmup: [], working: [], drop: [] });
   });
 
   it('matches by position within the same kind', () => {
     const prev = previousSetsOf(last);
-    const now = [set(), set({ isWarmup: true }), set(), set()];
+    const now = [set(), set({ kind: 'warmup' }), set(), set()];
     expect(now.map((_, i) => previousFor(prev, now, i))).toEqual([
       { weightKg: 80, reps: 8 },
       { weightKg: 40, reps: 10 },
@@ -185,7 +185,7 @@ describe('finishing', () => {
         exerciseId: 'bench',
         restSeconds: 90,
         sets: [
-          set({ isWarmup: true, weightKg: 40, reps: 10, completed: true }),
+          set({ kind: 'warmup', weightKg: 40, reps: 10, completed: true }),
           set({ weightKg: 80, reps: 8, completed: true }),
           set({ weightKg: 80, reps: 8 }),
         ],
@@ -229,5 +229,29 @@ describe('finishing', () => {
       exercises: 1,
     });
     expect(workoutStats(w, 61_000).durationMs).toBe(60_000);
+  });
+});
+
+describe('drop sets', () => {
+  const done = (kind: WorkoutSet['kind'], weightKg: number, reps: number) =>
+    set({ kind, weightKg, reps, completed: true });
+
+  it('add volume but not a working set', () => {
+    const w = workoutWith([done('warmup', 40, 10), done('working', 100, 5), done('drop', 70, 8)]);
+    expect(workoutStats(w)).toMatchObject({ volumeKg: 500 + 560, workingSets: 1 });
+  });
+
+  it('match last time drop sets by position, without shifting working sets', () => {
+    const prev = previousSetsOf({
+      exerciseId: 'bench',
+      restSeconds: 90,
+      sets: [done('working', 100, 5), done('drop', 70, 8), done('working', 95, 5)],
+    });
+    const now = [set(), set({ kind: 'drop' }), set()];
+    expect(now.map((_, i) => previousFor(prev, now, i))).toEqual([
+      { weightKg: 100, reps: 5 },
+      { weightKg: 70, reps: 8 },
+      { weightKg: 95, reps: 5 },
+    ]);
   });
 });

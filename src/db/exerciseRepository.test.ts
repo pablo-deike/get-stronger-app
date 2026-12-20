@@ -27,7 +27,7 @@ const expectError = (p: Promise<unknown>, code: ExerciseError['code']) =>
 const template = (exerciseId: string): Template => ({
   id: 't1',
   name: 'Push',
-  exercises: [{ exerciseId, restSeconds: 120, sets: [{ isWarmup: false }] }],
+  exercises: [{ exerciseId, restSeconds: 120, sets: [{ kind: 'working' }] }],
   exerciseIds: [exerciseId],
   createdAt: 0,
   updatedAt: 0,

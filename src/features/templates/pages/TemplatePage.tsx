@@ -57,8 +57,9 @@ export function TemplatePage({ renderStart }: TemplatePageProps) {
 
       <ol className="mt-4 flex flex-col gap-3">
         {template.exercises.map((entry, i) => {
-          const working = entry.sets.filter((s) => !s.isWarmup);
-          const warmups = entry.sets.length - working.length;
+          const working = entry.sets.filter((s) => s.kind === 'working');
+          const warmups = entry.sets.filter((s) => s.kind === 'warmup').length;
+          const drops = entry.sets.filter((s) => s.kind === 'drop').length;
           const targets = working
             .map((s) =>
               s.targetWeightKg !== undefined || s.targetReps !== undefined
@@ -74,6 +75,7 @@ export function TemplatePage({ renderStart }: TemplatePageProps) {
               <p className="text-muted text-sm">
                 {working.length} set{working.length === 1 ? '' : 's'}
                 {warmups > 0 && ` + ${warmups} warm-up`}
+                {drops > 0 && ` + ${drops} drop`}
                 {' · '}Rest {formatRest(entry.restSeconds)}
               </p>
               {targets.length > 0 && (

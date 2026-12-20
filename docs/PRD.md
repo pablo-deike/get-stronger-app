@@ -30,8 +30,6 @@ It starts as a personal tool, built first for the owner's own phone. The reposit
 - User accounts, login, multi-user
 - Cloud sync, multi-device, any backend
 - Social / sharing features
-- Progress charts and graphs (backlog)
-- Drop sets, supersets (backlog)
 - Cardio / distance / timed exercises
 - Plate calculator, body measurements, programs / coaching / AI suggestions
 - Publishing to Google Play or the App Store
@@ -103,6 +101,7 @@ Priority: **M** = Must (v1), **S** = Should (v1 if cheap), **C** = Could (later)
 | WO-12 | **Cancel workout**: discard it with a confirmation. Nothing is saved.                                                                                                                                                                  | M   |
 | WO-13 | A free-text note per workout.                                                                                                                                                                                                          | S   |
 | WO-14 | Finish summary: duration, total volume, number of sets and any new bests.                                                                                                                                                              | S   |
+| WO-15 | **Drop sets**: a set can be a warm-up (W), working set (1, 2…) or drop set (D). No rest timer before a drop set; drop sets add volume but never set records.                                                                           | S   |
 
 ### 3.4 History
 
@@ -182,7 +181,7 @@ type TemplateExercise = {
 };
 
 type TemplateSet = {
-  isWarmup: boolean;
+  kind: 'warmup' | 'working' | 'drop'; // schema v3; was isWarmup
   targetWeightKg?: number; // for bodyweight: added weight
   targetReps?: number;
 };
@@ -205,7 +204,7 @@ type WorkoutExercise = {
 };
 
 type WorkoutSet = {
-  isWarmup: boolean;
+  kind: 'warmup' | 'working' | 'drop';
   weightKg?: number; // for bodyweight: added weight (may be empty)
   reps?: number;
   completed: boolean;
@@ -393,10 +392,7 @@ Mitigations already built into v1 that help the PWA path: the timestamp-based ti
 
 ## 11. Backlog (post-v1)
 
-- Progress charts per exercise (est. 1RM, volume over time)
-- Drop sets and supersets
 - Template folders
-- Edit past workouts (if not done in v1)
 - Plate calculator
 - Exercise notes
 - iPhone build (see 8.2), including a PWA on GitHub Pages

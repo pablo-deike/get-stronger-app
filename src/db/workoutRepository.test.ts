@@ -32,7 +32,7 @@ const finished = (id: string, startedAt: number, weightKg: number): Workout => (
     {
       exerciseId: 'seed:dip',
       restSeconds: 60,
-      sets: [{ isWarmup: false, weightKg, reps: 10, completed: true }],
+      sets: [{ kind: 'working', weightKg, reps: 10, completed: true }],
     },
   ],
   exerciseIds: ['seed:dip'],
@@ -93,8 +93,8 @@ describe('finish / cancel', () => {
           exerciseId: 'seed:dip',
           restSeconds: 60,
           sets: [
-            { isWarmup: false, reps: 10, completed: true },
-            { isWarmup: false, reps: 10, completed: false },
+            { kind: 'working', reps: 10, completed: true },
+            { kind: 'working', reps: 10, completed: false },
           ],
         },
       ],
@@ -130,12 +130,16 @@ describe('previousSetsByExercise', () => {
         {
           exerciseId: 'seed:dip',
           restSeconds: 60,
-          sets: [{ isWarmup: false, weightKg: 99, reps: 1, completed: true }],
+          sets: [{ kind: 'working', weightKg: 99, reps: 1, completed: true }],
         },
       ],
     }));
     const prev = await previousSetsByExercise(['seed:dip', 'seed:deadlift', 'seed:dip']);
-    expect(prev.get('seed:dip')).toEqual({ warmup: [], working: [{ weightKg: 20, reps: 10 }] });
+    expect(prev.get('seed:dip')).toEqual({
+      warmup: [],
+      working: [{ weightKg: 20, reps: 10 }],
+      drop: [],
+    });
     expect(prev.has('seed:deadlift')).toBe(false);
   });
 });
@@ -168,8 +172,8 @@ describe('history', () => {
           exerciseId: 'seed:dip',
           restSeconds: 60,
           sets: [
-            { isWarmup: false, weightKg: 12.5, reps: 10, completed: true },
-            { isWarmup: false, reps: 8, completed: false },
+            { kind: 'working', weightKg: 12.5, reps: 10, completed: true },
+            { kind: 'working', reps: 8, completed: false },
           ],
         },
         { exerciseId: 'seed:deadlift', restSeconds: 60, sets: [] },

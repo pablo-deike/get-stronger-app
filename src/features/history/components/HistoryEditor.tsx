@@ -5,7 +5,7 @@ import {
   removeExercise,
   removeSet,
   setLabels,
-  toggleWarmup,
+  setKind,
   updateSet,
 } from '@/domain/exerciseList';
 import { newWorkoutSet, type Workout, type WorkoutExercise } from '@/domain/workout';
@@ -83,13 +83,13 @@ export function HistoryEditor({ initial }: { initial: Workout }) {
                 <WeightRepsRow
                   key={setIndex}
                   value={set}
-                  isWarmup={set.isWarmup}
+                  kind={set.kind}
                   label={labels[setIndex] ?? ''}
                   unit={unit}
                   onChange={(v) =>
                     update((list) => updateSet(list, index, setIndex, (s) => ({ ...s, ...v })))
                   }
-                  onToggleWarmup={() => update((list) => toggleWarmup(list, index, setIndex))}
+                  onKindChange={(kind) => update((list) => setKind(list, index, setIndex, kind))}
                   onRemove={() => update((list) => removeSet(list, index, setIndex))}
                 />
               ))}

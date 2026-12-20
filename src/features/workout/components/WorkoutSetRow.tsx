@@ -6,10 +6,12 @@ import {
   unitToKg,
   type WeightUnit,
 } from '@/domain/units';
+import type { SetKind } from '@/domain/exerciseList';
 import type { SetValues, WorkoutSet } from '@/domain/workout';
 import { cx } from '@/lib/cx';
 import { ActionSheet } from '@/ui/ActionSheet';
 import { NumberInput } from '@/ui/NumberInput';
+import { SET_KIND_TEXT, setKindActions } from '@/ui/setKind';
 import { formatSetValues } from '@/domain/formatSet';
 
 export const SET_GRID =
@@ -25,7 +27,7 @@ type WorkoutSetRowProps = {
   missing: 'weight' | 'reps' | null;
   onChange: (values: SetValues) => void;
   onToggleComplete: () => void;
-  onToggleWarmup: () => void;
+  onKindChange: (kind: SetKind) => void;
   onRemove: () => void;
 };
 
@@ -50,7 +52,7 @@ export function WorkoutSetRow(props: WorkoutSetRowProps) {
         className={cx(
           'h-10 rounded-lg font-bold',
           set.completed ? 'text-success' : 'bg-surface-raised',
-          set.isWarmup && !set.completed && 'text-warmup',
+          !set.completed && SET_KIND_TEXT[set.kind],
         )}
       >
         {label}
@@ -101,10 +103,7 @@ export function WorkoutSetRow(props: WorkoutSetRowProps) {
         title={`Set ${label}`}
         onClose={() => setMenuOpen(false)}
         actions={[
-          {
-            label: set.isWarmup ? 'Mark as working set' : 'Mark as warm-up',
-            onSelect: props.onToggleWarmup,
-          },
+          ...setKindActions(set.kind, props.onKindChange),
           { label: 'Delete set', onSelect: props.onRemove, danger: true },
         ]}
       />

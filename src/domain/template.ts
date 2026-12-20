@@ -1,9 +1,9 @@
 import { cleanSpaces } from '@/lib/text';
-import { DEFAULT_REST_SECONDS } from './exerciseList';
+import { DEFAULT_REST_SECONDS, type SetKind } from './exerciseList';
 import type { Workout } from './workout';
 
 export type TemplateSet = {
-  isWarmup: boolean;
+  kind: SetKind;
   targetWeightKg?: number;
   targetReps?: number;
 };
@@ -41,16 +41,16 @@ export function newTemplateExercise(
   return {
     exerciseId,
     restSeconds,
-    sets: Array.from({ length: DEFAULT_TEMPLATE_SETS }, () => ({ isWarmup: false })),
+    sets: Array.from({ length: DEFAULT_TEMPLATE_SETS }, () => ({ kind: 'working' as const })),
   };
 }
 
-/** A new set copies the targets of the previous one, as working sets usually repeat. */
-export function newTemplateSet(last: TemplateSet | undefined): TemplateSet {
+/** A new set copies the targets of the last working set, as working sets usually repeat. */
+export function newTemplateSet(lastWorking: TemplateSet | undefined): TemplateSet {
   return {
-    isWarmup: false,
-    targetWeightKg: last?.isWarmup ? undefined : last?.targetWeightKg,
-    targetReps: last?.isWarmup ? undefined : last?.targetReps,
+    kind: 'working',
+    targetWeightKg: lastWorking?.targetWeightKg,
+    targetReps: lastWorking?.targetReps,
   };
 }
 
@@ -74,13 +74,13 @@ export function templateSummary(
   nameOf: (exerciseId: string) => string,
 ): string {
   return template.exercises
-    .map((e) => `${e.sets.filter((s) => !s.isWarmup).length} × ${nameOf(e.exerciseId)}`)
+    .map((e) => `${e.sets.filter((s) => s.kind === 'working').length} × ${nameOf(e.exerciseId)}`)
     .join(', ');
 }
 
 /**
  * The template a finished workout implies: its exercises, rest times, sets,
- * warm-up flags, and the weights/reps actually done as the new targets.
+ * set kinds, and the weights/reps actually done as the new targets.
  */
 export function templateExercisesFromWorkout(
   workout: Pick<Workout, 'exercises'>,
@@ -89,7 +89,7 @@ export function templateExercisesFromWorkout(
     exerciseId: e.exerciseId,
     restSeconds: e.restSeconds,
     sets: e.sets.map((s) =>
-      compact({ isWarmup: s.isWarmup, targetWeightKg: s.weightKg, targetReps: s.reps }),
+      compact({ kind: s.kind, targetWeightKg: s.weightKg, targetReps: s.reps }),
     ),
   }));
 }
@@ -106,7 +106,7 @@ export function workoutDiffersFromTemplate(
 
 /** Drops undefined targets so "no target" compares equal however it was stored. */
 function compact(set: TemplateSet): TemplateSet {
-  const out: TemplateSet = { isWarmup: set.isWarmup };
+  const out: TemplateSet = { kind: set.kind };
   if (set.targetWeightKg !== undefined) out.targetWeightKg = set.targetWeightKg;
   if (set.targetReps !== undefined) out.targetReps = set.targetReps;
   return out;

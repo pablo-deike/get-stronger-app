@@ -33,7 +33,7 @@ const finished = (id: string, templateId: string | undefined, finishedAt: number
     {
       exerciseId: 'seed:dip',
       restSeconds: 60,
-      sets: [{ isWarmup: false, weightKg: 10, reps: 12, completed: true }],
+      sets: [{ kind: 'working', weightKg: 10, reps: 12, completed: true }],
     },
   ],
   exerciseIds: ['seed:dip'],
@@ -105,7 +105,7 @@ describe('updateTemplateFromWorkout', () => {
       {
         exerciseId: 'seed:dip',
         restSeconds: 60,
-        sets: [{ isWarmup: false, targetWeightKg: 10, targetReps: 12 }],
+        sets: [{ kind: 'working', targetWeightKg: 10, targetReps: 12 }],
       },
     ]);
     expect(updated.exerciseIds).toEqual(['seed:dip']);

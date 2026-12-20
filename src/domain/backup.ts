@@ -1,7 +1,8 @@
 import { BODY_PARTS, EQUIPMENT, TRACKING_TYPES, type Exercise } from './exercise';
-import { exerciseIdsOf } from './exerciseList';
+import { exerciseIdsOf, SET_KINDS } from './exerciseList';
 import { withDefaults, type Settings } from './settings';
 import type { Template } from './template';
+import { upgradeSetKinds } from './upgrades';
 import type { Workout } from './workout';
 
 export const BACKUP_APP = 'get-stronger';
@@ -54,15 +55,17 @@ const isExercise = (v: unknown) =>
   isBool(v.archived) &&
   isNum(v.createdAt);
 
+const isSetKind = (v: unknown) => SET_KINDS.some((k) => k === v);
+
 const isTemplateSet = (v: unknown) =>
   isObj(v) &&
-  isBool(v.isWarmup) &&
+  isSetKind(v.kind) &&
   optional(v.targetWeightKg, isAmount) &&
   optional(v.targetReps, isAmount);
 
 const isWorkoutSet = (v: unknown) =>
   isObj(v) &&
-  isBool(v.isWarmup) &&
+  isSetKind(v.kind) &&
   isBool(v.completed) &&
   optional(v.weightKg, isAmount) &&
   optional(v.reps, isAmount) &&
@@ -101,8 +104,8 @@ const isSettings = (v: unknown) =>
   optional(v.lastBackupAt, isNum);
 
 /**
- * Checks a backup file before anything is replaced (ST-4). Derived fields
- * (`exerciseIds`) are rebuilt rather than trusted.
+ * Checks a backup file before anything is replaced (ST-4), upgrading files from
+ * older versions first. Derived fields (`exerciseIds`) are rebuilt rather than trusted.
  */
 export function parseBackup(text: string, currentSchemaVersion: number): ParsedBackup {
   let data: unknown;
@@ -115,6 +118,10 @@ export function parseBackup(text: string, currentSchemaVersion: number): ParsedB
     return { ok: false, error: 'not_a_backup' };
   }
   if (data.schemaVersion > currentSchemaVersion) return { ok: false, error: 'newer_version' };
+  // Backups from older versions go through the same upgrades as the database.
+  if (data.schemaVersion < 3) {
+    for (const doc of [data.templates, data.workouts].flat()) upgradeSetKinds(doc);
+  }
   if (
     !isNum(data.exportedAt) ||
     !arrayOf(data.exercises, isExercise) ||

@@ -7,7 +7,7 @@ const s = (
   reps: number,
   over: Partial<WorkoutSet> = {},
 ): WorkoutSet => ({
-  isWarmup: false,
+  kind: 'working',
   weightKg,
   reps,
   completed: true,
@@ -34,7 +34,7 @@ describe('estimatedOneRepMax', () => {
 
 describe('exerciseRecords', () => {
   const history = [
-    w('a', 1, [s(60, 12, { isWarmup: true }), s(100, 5), s(90, 8)]),
+    w('a', 1, [s(60, 12, { kind: 'warmup' }), s(100, 5), s(90, 8)]),
     w('b', 2, [s(105, 2), s(90, 10), s(200, 1, { completed: false })]),
   ];
 
@@ -77,7 +77,7 @@ describe('newRecords', () => {
   it('ignores first-time exercises, later workouts and warm-ups', () => {
     expect(newRecords(w('b', 2, [s(50, 5)], 'dip'), earlier).size).toBe(0);
     expect(newRecords(w('b', 0, [s(80, 5)]), [w('a', 1, [s(200, 5)])]).size).toBe(0);
-    expect(newRecords(w('b', 2, [s(300, 20, { isWarmup: true })]), earlier).size).toBe(0);
+    expect(newRecords(w('b', 2, [s(300, 20, { kind: 'warmup' })]), earlier).size).toBe(0);
   });
 });
 
@@ -90,5 +90,17 @@ describe('exerciseSessions', () => {
     );
     expect(sessions.map((x) => x.workoutId)).toEqual(['b', 'a']);
     expect(sessions[0]?.sets).toEqual([s(2, 2)]);
+  });
+});
+
+describe('drop sets', () => {
+  it('never set records', () => {
+    const history = [
+      w('a', 1, [s(100, 5), s(100, 20, { kind: 'drop' }), s(120, 1, { kind: 'drop' })]),
+    ];
+    const records = exerciseRecords(history, 'bench');
+    expect(records.heaviest?.weightKg).toBe(100);
+    expect(records.mostReps?.reps).toBe(5);
+    expect(newRecords(w('b', 2, [s(90, 5), s(130, 30, { kind: 'drop' })]), history).size).toBe(0);
   });
 });

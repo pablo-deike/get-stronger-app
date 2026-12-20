@@ -6,27 +6,29 @@ import {
   unitToKg,
   type WeightUnit,
 } from '@/domain/units';
+import type { SetKind } from '@/domain/exerciseList';
 import { cx } from '@/lib/cx';
 import { ActionSheet } from './ActionSheet';
 import { NumberInput } from './NumberInput';
+import { SET_KIND_TEXT, setKindActions } from './setKind';
 
 export type WeightReps = { weightKg?: number; reps?: number };
 
 type WeightRepsRowProps = {
   value: WeightReps;
-  isWarmup: boolean;
+  kind: SetKind;
   label: string;
   unit: WeightUnit;
   /** Describes the fields for screen readers and tests, e.g. "target weight". */
   fieldPrefix?: string;
   onChange: (value: WeightReps) => void;
-  onToggleWarmup: () => void;
+  onKindChange: (kind: SetKind) => void;
   onRemove: () => void;
 };
 
 /** A set label (with warm-up / delete menu) plus weight and reps inputs. */
 export function WeightRepsRow(props: WeightRepsRowProps) {
-  const { value, isWarmup, label, unit, fieldPrefix = '', onChange } = props;
+  const { value, kind, label, unit, fieldPrefix = '', onChange } = props;
   const [menuOpen, setMenuOpen] = useState(false);
   const parseWeight = (t: string) => {
     const v = parseDecimal(t);
@@ -39,10 +41,7 @@ export function WeightRepsRow(props: WeightRepsRowProps) {
         type="button"
         aria-label={`Set ${label} options`}
         onClick={() => setMenuOpen(true)}
-        className={cx(
-          'bg-surface-raised h-10 rounded-lg font-bold',
-          isWarmup ? 'text-warmup' : 'text-text',
-        )}
+        className={cx('bg-surface-raised h-10 rounded-lg font-bold', SET_KIND_TEXT[kind])}
       >
         {label}
       </button>
@@ -69,10 +68,7 @@ export function WeightRepsRow(props: WeightRepsRowProps) {
         title={`Set ${label}`}
         onClose={() => setMenuOpen(false)}
         actions={[
-          {
-            label: isWarmup ? 'Mark as working set' : 'Mark as warm-up',
-            onSelect: props.onToggleWarmup,
-          },
+          ...setKindActions(kind, props.onKindChange),
           { label: 'Delete set', onSelect: props.onRemove, danger: true },
         ]}
       />

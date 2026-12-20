@@ -33,7 +33,7 @@ export function loggedSets(workouts: readonly Workout[], exerciseId: string): Lo
     w.exercises
       .filter((e) => e.exerciseId === exerciseId)
       .flatMap((e) => e.sets)
-      .filter((s) => s.completed && !s.isWarmup && s.reps !== undefined && s.reps > 0)
+      .filter((s) => s.completed && s.kind === 'working' && s.reps !== undefined && s.reps > 0)
       .map((s) => ({
         weightKg: s.weightKg,
         reps: s.reps ?? 0,

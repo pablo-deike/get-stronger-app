@@ -34,7 +34,7 @@ export function HistoryCard({ workout, unit, nameOf }: HistoryCardProps) {
       <ul className="text-muted mt-2 text-sm">
         {workout.exercises.map((e, i) => (
           <li key={i} className="truncate">
-            {e.sets.filter((s) => !s.isWarmup).length} × {nameOf(e.exerciseId)}
+            {e.sets.filter((s) => s.kind === 'working').length} × {nameOf(e.exerciseId)}
           </li>
         ))}
       </ul>

@@ -8,6 +8,7 @@ import {
   workoutDiffersFromTemplate,
   type TemplateDraft,
   type TemplateError,
+  type Template,
 } from './template';
 import type { Workout } from './workout';
 
@@ -22,20 +23,21 @@ describe('newTemplateExercise', () => {
     expect(newTemplateExercise('bench')).toEqual({
       exerciseId: 'bench',
       restSeconds: 120,
-      sets: [{ isWarmup: false }, { isWarmup: false }, { isWarmup: false }],
+      sets: [{ kind: 'working' }, { kind: 'working' }, { kind: 'working' }],
     });
   });
 });
 
 describe('newTemplateSet', () => {
-  it('copies targets from a working set but not from a warm-up', () => {
-    expect(newTemplateSet({ isWarmup: false, targetWeightKg: 80, targetReps: 8 })).toEqual({
-      isWarmup: false,
+  // addSet passes the last working set (skipping warm-ups and drops; tested there).
+  it('copies the targets of the last working set, or starts empty', () => {
+    expect(newTemplateSet({ kind: 'working', targetWeightKg: 80, targetReps: 8 })).toEqual({
+      kind: 'working',
       targetWeightKg: 80,
       targetReps: 8,
     });
-    expect(newTemplateSet({ isWarmup: true, targetWeightKg: 40, targetReps: 10 })).toEqual({
-      isWarmup: false,
+    expect(newTemplateSet(undefined)).toEqual({
+      kind: 'working',
       targetWeightKg: undefined,
       targetReps: undefined,
     });
@@ -61,9 +63,13 @@ describe('validateTemplate', () => {
 
 describe('templateSummary', () => {
   it('lists working-set counts and names', () => {
-    const t = {
+    const t: Pick<Template, 'exercises'> = {
       exercises: [
-        { exerciseId: 'sq', restSeconds: 0, sets: [{ isWarmup: true }, { isWarmup: false }] },
+        {
+          exerciseId: 'sq',
+          restSeconds: 0,
+          sets: [{ kind: 'warmup' }, { kind: 'working' }, { kind: 'drop' }],
+        },
         newTemplateExercise('bp'),
       ],
     };
@@ -79,9 +85,9 @@ describe('workout -> template', () => {
         exerciseId: 'bench',
         restSeconds: 90,
         sets: [
-          { isWarmup: true, weightKg: 40, reps: 10, completed: true },
-          { isWarmup: false, weightKg: 80, reps: 8, completed: true },
-          { isWarmup: false, reps: 12, completed: true },
+          { kind: 'warmup', weightKg: 40, reps: 10, completed: true },
+          { kind: 'working', weightKg: 80, reps: 8, completed: true },
+          { kind: 'working', reps: 12, completed: true },
         ],
       },
     ],
@@ -93,9 +99,9 @@ describe('workout -> template', () => {
         exerciseId: 'bench',
         restSeconds: 90,
         sets: [
-          { isWarmup: true, targetWeightKg: 40, targetReps: 10 },
-          { isWarmup: false, targetWeightKg: 80, targetReps: 8 },
-          { isWarmup: false, targetReps: 12 },
+          { kind: 'warmup', targetWeightKg: 40, targetReps: 10 },
+          { kind: 'working', targetWeightKg: 80, targetReps: 8 },
+          { kind: 'working', targetReps: 12 },
         ],
       },
     ]);

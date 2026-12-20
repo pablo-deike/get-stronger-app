@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
-import { setLabels } from '@/domain/exerciseList';
 import type { RecordKind } from '@/domain/records';
 import { kgToUnit } from '@/domain/units';
 import { workoutStats, type Workout } from '@/domain/workout';
 import { useExerciseLookup } from '@/features/exercises';
 import { useWeightUnit } from '@/features/settings';
 import { formatMinutes } from '@/lib/time';
-import { formatSetValues } from '@/domain/formatSet';
+import { formatSetLine } from '@/domain/formatSet';
 import { useNewRecords } from '../hooks/useNewRecords';
 
 const recordLabels: Record<RecordKind, string> = {
@@ -50,19 +49,13 @@ export function WorkoutDetails({ workout, children }: WorkoutDetailsProps) {
       <ul aria-label="Exercises done" className="bg-surface divide-border divide-y rounded-2xl">
         {workout.exercises.map((entry, i) => {
           const exercise = exercises?.get(entry.exerciseId);
-          const labels = setLabels(entry.sets);
           const bodyweight = exercise?.trackingType === 'bodyweight';
           const beaten = records?.get(entry.exerciseId);
           return (
             <li key={i} className="p-4">
               <p className="font-medium">{exercise?.name ?? 'Unknown exercise'}</p>
               <p className="text-muted mt-1 text-sm">
-                {entry.sets
-                  .map(
-                    (s, j) =>
-                      `${labels[j] === 'W' ? 'W ' : ''}${formatSetValues(s, unit, bodyweight)}`,
-                  )
-                  .join(' · ')}
+                {formatSetLine(entry.sets, unit, bodyweight)}
               </p>
               {beaten && (
                 <p className="text-warmup mt-1 text-sm font-semibold" aria-label="New records">

@@ -7,7 +7,7 @@ import {
   removeSet,
   setLabels,
   setRest,
-  toggleWarmup,
+  setKind,
   updateSet,
 } from '@/domain/exerciseList';
 import { newTemplateSet, type TemplateExercise } from '@/domain/template';
@@ -63,7 +63,7 @@ export function TemplateExerciseCard(props: TemplateExerciseCardProps) {
         <WeightRepsRow
           key={setIndex}
           value={{ weightKg: set.targetWeightKg, reps: set.targetReps }}
-          isWarmup={set.isWarmup}
+          kind={set.kind}
           label={labels[setIndex] ?? ''}
           unit={unit}
           fieldPrefix="target "
@@ -76,7 +76,7 @@ export function TemplateExerciseCard(props: TemplateExerciseCardProps) {
               })),
             )
           }
-          onToggleWarmup={() => update((list) => toggleWarmup(list, index, setIndex))}
+          onKindChange={(kind) => update((list) => setKind(list, index, setIndex, kind))}
           onRemove={() => update((list) => removeSet(list, index, setIndex))}
         />
       ))}
