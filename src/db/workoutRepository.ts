@@ -14,6 +14,7 @@ export type WorkoutErrorCode =
   | 'no_active'
   | 'no_completed_sets'
   | 'template_not_found'
+  | 'not_found'
   | 'missing_reps'
   | 'missing_weight';
 
@@ -98,4 +99,48 @@ export async function previousSetsByExercise(
     }),
   );
   return result;
+}
+
+/** Finished workouts, newest first (HI-1). */
+export async function listFinishedWorkouts(): Promise<Workout[]> {
+  const all = await db.workouts.orderBy('startedAt').reverse().toArray();
+  return all.filter((w) => w.status === 'finished');
+}
+
+/** Finished workouts that include the exercise, newest first (HI-5). */
+export async function finishedWorkoutsWith(exerciseId: string): Promise<Workout[]> {
+  const all = await db.workouts.where('exerciseIds').equals(exerciseId).toArray();
+  return all.filter((w) => w.status === 'finished').sort((a, b) => b.startedAt - a.startedAt);
+}
+
+export async function deleteFinishedWorkout(id: string): Promise<void> {
+  await db.transaction('rw', db.workouts, async () => {
+    const workout = await db.workouts.get(id);
+    if (workout?.status === 'finished') await db.workouts.delete(id);
+  });
+}
+
+/**
+ * Saves corrections to a past workout (HI-4). Every set of a finished workout
+ * counts as done; exercises left without sets are dropped.
+ */
+export async function saveFinishedWorkout(workout: Workout): Promise<Workout> {
+  const exercises = workout.exercises
+    .map((e) => ({
+      ...e,
+      sets: e.sets.map((s) => ({
+        ...s,
+        completed: true,
+        completedAt: s.completedAt ?? workout.finishedAt,
+      })),
+    }))
+    .filter((e) => e.sets.length > 0);
+  if (exercises.length === 0) throw new WorkoutError('no_completed_sets');
+  return db.transaction('rw', db.workouts, async () => {
+    const stored = await db.workouts.get(workout.id);
+    if (stored?.status !== 'finished') throw new WorkoutError('not_found');
+    const next = withExerciseIds({ ...stored, note: workout.note, exercises });
+    await db.workouts.put(next);
+    return next;
+  });
 }

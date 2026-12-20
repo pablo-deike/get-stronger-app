@@ -5,6 +5,7 @@ const messages: Record<WorkoutError['code'], string> = {
   no_active: 'There is no workout in progress.',
   no_completed_sets: 'Complete at least one set, or cancel the workout.',
   template_not_found: 'This template no longer exists.',
+  not_found: 'This workout no longer exists.',
   missing_reps: 'Enter the reps first.',
   missing_weight: 'Enter the weight first.',
 };

@@ -6,7 +6,11 @@ import { db } from './database';
 import { saveTemplate } from './templateRepository';
 import {
   cancelActiveWorkout,
+  deleteFinishedWorkout,
   finishActiveWorkout,
+  finishedWorkoutsWith,
+  listFinishedWorkouts,
+  saveFinishedWorkout,
   getActiveWorkout,
   getWorkout,
   previousSetsByExercise,
@@ -133,5 +137,48 @@ describe('previousSetsByExercise', () => {
     const prev = await previousSetsByExercise(['seed:dip', 'seed:deadlift', 'seed:dip']);
     expect(prev.get('seed:dip')).toEqual({ warmup: [], working: [{ weightKg: 20, reps: 10 }] });
     expect(prev.has('seed:deadlift')).toBe(false);
+  });
+});
+
+describe('history', () => {
+  it('lists finished workouts newest first, excluding the active one', async () => {
+    await db.workouts.bulkAdd([finished('old', 1000, 10), finished('new', 3000, 20)]);
+    await startWorkout();
+    expect((await listFinishedWorkouts()).map((w) => w.id)).toEqual(['new', 'old']);
+    expect((await finishedWorkoutsWith('seed:dip')).map((w) => w.id)).toEqual(['new', 'old']);
+    expect(await finishedWorkoutsWith('seed:deadlift')).toEqual([]);
+  });
+
+  it('deletes only finished workouts', async () => {
+    await db.workouts.add(finished('old', 1000, 10));
+    const active = await startWorkout();
+    await deleteFinishedWorkout(active.id);
+    await deleteFinishedWorkout('old');
+    expect((await db.workouts.toArray()).map((w) => w.id)).toEqual([active.id]);
+  });
+
+  it('saves corrections, marking sets done and dropping empty exercises', async () => {
+    await db.workouts.add(finished('old', 1000, 10));
+    const saved = await saveFinishedWorkout({
+      ...finished('old', 1000, 10),
+      status: 'active', // ignored: status is never changed by an edit
+      note: 'fixed typo',
+      exercises: [
+        {
+          exerciseId: 'seed:dip',
+          restSeconds: 60,
+          sets: [
+            { isWarmup: false, weightKg: 12.5, reps: 10, completed: true },
+            { isWarmup: false, reps: 8, completed: false },
+          ],
+        },
+        { exerciseId: 'seed:deadlift', restSeconds: 60, sets: [] },
+      ],
+    });
+    expect(saved.status).toBe('finished');
+    expect(saved.note).toBe('fixed typo');
+    expect(saved.exerciseIds).toEqual(['seed:dip']);
+    expect(saved.exercises[0]?.sets.map((s) => s.completed)).toEqual([true, true]);
+    await expectError(saveFinishedWorkout({ ...saved, exercises: [] }), 'no_completed_sets');
   });
 });
