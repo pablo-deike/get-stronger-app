@@ -1,6 +1,6 @@
 import { createHashRouter, Navigate } from 'react-router';
 import { ExerciseDetailPage, ExerciseFormPage, ExercisesPage } from '@/features/exercises';
-import { HistoryPage } from '@/features/history';
+import { HistoryEditPage, HistoryPage, HistoryWorkoutPage } from '@/features/history';
 import { SettingsPage } from '@/features/settings';
 import { TemplateEditorPage, TemplatePage } from '@/features/templates';
 import {
@@ -32,6 +32,8 @@ export const router = createHashRouter([
       },
       { path: 'templates/:id/edit', element: <TemplateEditorPage /> },
       { path: 'history', element: <HistoryPage /> },
+      { path: 'history/:id', element: <HistoryWorkoutPage /> },
+      { path: 'history/:id/edit', element: <HistoryEditPage /> },
       { path: 'exercises', element: <ExercisesPage /> },
       { path: 'exercises/new', element: <ExerciseFormPage /> },
       { path: 'exercises/:id', element: <ExerciseDetailPage /> },

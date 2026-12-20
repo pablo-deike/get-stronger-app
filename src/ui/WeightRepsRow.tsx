@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import type { TemplateSet } from '@/domain/template';
 import {
   formatWeight,
   parseDecimal,
@@ -8,20 +7,26 @@ import {
   type WeightUnit,
 } from '@/domain/units';
 import { cx } from '@/lib/cx';
-import { ActionSheet } from '@/ui/ActionSheet';
-import { NumberInput } from '@/ui/NumberInput';
+import { ActionSheet } from './ActionSheet';
+import { NumberInput } from './NumberInput';
 
-type TemplateSetRowProps = {
-  set: TemplateSet;
+export type WeightReps = { weightKg?: number; reps?: number };
+
+type WeightRepsRowProps = {
+  value: WeightReps;
+  isWarmup: boolean;
   label: string;
   unit: WeightUnit;
-  onChange: (set: TemplateSet) => void;
+  /** Describes the fields for screen readers and tests, e.g. "target weight". */
+  fieldPrefix?: string;
+  onChange: (value: WeightReps) => void;
   onToggleWarmup: () => void;
   onRemove: () => void;
 };
 
-export function TemplateSetRow(props: TemplateSetRowProps) {
-  const { set, label, unit, onChange } = props;
+/** A set label (with warm-up / delete menu) plus weight and reps inputs. */
+export function WeightRepsRow(props: WeightRepsRowProps) {
+  const { value, isWarmup, label, unit, fieldPrefix = '', onChange } = props;
   const [menuOpen, setMenuOpen] = useState(false);
   const parseWeight = (t: string) => {
     const v = parseDecimal(t);
@@ -36,27 +41,27 @@ export function TemplateSetRow(props: TemplateSetRowProps) {
         onClick={() => setMenuOpen(true)}
         className={cx(
           'bg-surface-raised h-10 rounded-lg font-bold',
-          set.isWarmup ? 'text-warmup' : 'text-text',
+          isWarmup ? 'text-warmup' : 'text-text',
         )}
       >
         {label}
       </button>
       <NumberInput
-        label={`Set ${label} target weight`}
-        value={set.targetWeightKg}
+        label={`Set ${label} ${fieldPrefix}weight`}
+        value={value.weightKg}
         parse={parseWeight}
         format={(kg) => formatWeight(kg, unit)}
         decimal
         placeholder="—"
-        onChange={(targetWeightKg) => onChange({ ...set, targetWeightKg })}
+        onChange={(weightKg) => onChange({ ...value, weightKg })}
       />
       <NumberInput
-        label={`Set ${label} target reps`}
-        value={set.targetReps}
+        label={`Set ${label} ${fieldPrefix}reps`}
+        value={value.reps}
         parse={parseWholeNumber}
         format={String}
         placeholder="—"
-        onChange={(targetReps) => onChange({ ...set, targetReps })}
+        onChange={(reps) => onChange({ ...value, reps })}
       />
       <ActionSheet
         open={menuOpen}
@@ -64,7 +69,7 @@ export function TemplateSetRow(props: TemplateSetRowProps) {
         onClose={() => setMenuOpen(false)}
         actions={[
           {
-            label: set.isWarmup ? 'Mark as working set' : 'Mark as warm-up',
+            label: isWarmup ? 'Mark as working set' : 'Mark as warm-up',
             onSelect: props.onToggleWarmup,
           },
           { label: 'Delete set', onSelect: props.onRemove, danger: true },

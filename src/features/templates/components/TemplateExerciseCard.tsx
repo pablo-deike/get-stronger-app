@@ -15,7 +15,7 @@ import { newTemplateSet, type TemplateExercise } from '@/domain/template';
 import type { WeightUnit } from '@/domain/units';
 import { ActionSheet } from '@/ui/ActionSheet';
 import { Button } from '@/ui/Button';
-import { TemplateSetRow } from './TemplateSetRow';
+import { WeightRepsRow } from '@/ui/WeightRepsRow';
 
 type Update = (fn: (exercises: TemplateExercise[]) => TemplateExercise[]) => void;
 
@@ -70,12 +70,22 @@ export function TemplateExerciseCard(props: TemplateExerciseCardProps) {
         <span>Reps</span>
       </div>
       {entry.sets.map((set, setIndex) => (
-        <TemplateSetRow
+        <WeightRepsRow
           key={setIndex}
-          set={set}
+          value={{ weightKg: set.targetWeightKg, reps: set.targetReps }}
+          isWarmup={set.isWarmup}
           label={labels[setIndex] ?? ''}
           unit={unit}
-          onChange={(next) => update((list) => updateSet(list, index, setIndex, () => next))}
+          fieldPrefix="target "
+          onChange={(v) =>
+            update((list) =>
+              updateSet(list, index, setIndex, (s) => ({
+                ...s,
+                targetWeightKg: v.weightKg,
+                targetReps: v.reps,
+              })),
+            )
+          }
           onToggleWarmup={() => update((list) => toggleWarmup(list, index, setIndex))}
           onRemove={() => update((list) => removeSet(list, index, setIndex))}
         />
