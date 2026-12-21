@@ -111,7 +111,7 @@ export function ExercisePicker({ onAdd, onClose }: ExercisePickerProps) {
                       aria-hidden
                       className={cx(
                         'flex size-7 shrink-0 items-center justify-center rounded-full border text-sm font-bold',
-                        position >= 0 ? 'bg-accent border-accent text-white' : 'border-border',
+                        position >= 0 ? 'bg-accent border-accent text-on-accent' : 'border-border',
                       )}
                     >
                       {position >= 0 ? position + 1 : ''}

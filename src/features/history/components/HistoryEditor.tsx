@@ -70,7 +70,7 @@ export function HistoryEditor({ initial }: { initial: Workout }) {
               className="bg-surface flex flex-col gap-2 rounded-2xl p-3"
             >
               <div className="flex items-center gap-2">
-                <h2 className="text-accent min-w-0 flex-1 truncate font-semibold">{name}</h2>
+                <h2 className="min-w-0 flex-1 truncate text-lg font-bold">{name}</h2>
                 <Button
                   variant="ghost"
                   className="text-danger min-h-10 px-2 text-sm"

@@ -42,7 +42,7 @@ export function WorkoutSetRow(props: WorkoutSetRowProps) {
 
   return (
     <div
-      className={cx(SET_GRID, '-mx-1 rounded-lg px-1 py-0.5', set.completed && 'bg-success/15')}
+      className={cx(SET_GRID, '-mx-1 rounded-lg px-1 py-0.5', set.completed && 'bg-accent/15')}
       data-completed={set.completed}
     >
       <button
@@ -51,7 +51,7 @@ export function WorkoutSetRow(props: WorkoutSetRowProps) {
         onClick={() => setMenuOpen(true)}
         className={cx(
           'h-10 rounded-lg font-bold',
-          set.completed ? 'text-success' : 'bg-surface-raised',
+          set.completed ? 'text-accent' : 'bg-surface-raised',
           !set.completed && SET_KIND_TEXT[set.kind],
         )}
       >
@@ -93,7 +93,7 @@ export function WorkoutSetRow(props: WorkoutSetRowProps) {
         onClick={props.onToggleComplete}
         className={cx(
           'flex h-10 items-center justify-center rounded-lg text-lg font-bold',
-          set.completed ? 'bg-success text-bg' : 'bg-surface-raised text-muted',
+          set.completed ? 'bg-accent text-on-accent' : 'bg-surface-raised text-muted',
         )}
       >
         ✓

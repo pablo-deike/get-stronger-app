@@ -10,7 +10,7 @@ export function ResumeBar() {
   return (
     <Link
       to="/workout/active"
-      className="bg-accent flex min-h-12 items-center gap-3 px-4 text-white"
+      className="bg-accent text-on-accent flex min-h-12 items-center gap-3 px-4"
       aria-label="Resume workout"
     >
       <span className="min-w-0 flex-1 truncate font-semibold">{workout.name}</span>

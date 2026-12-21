@@ -14,7 +14,7 @@ export function Chip({ label, selected, onClick }: ChipProps) {
       onClick={onClick}
       className={cx(
         'min-h-10 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap',
-        selected ? 'bg-accent border-accent text-white' : 'border-border text-muted',
+        selected ? 'bg-accent border-accent text-on-accent' : 'border-border text-muted',
       )}
     >
       {label}

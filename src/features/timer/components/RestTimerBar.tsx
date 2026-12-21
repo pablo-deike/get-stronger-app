@@ -32,7 +32,7 @@ export function RestTimerBar() {
         type="button"
         aria-label="Rest timer"
         onClick={() => void stopRestTimer(timer.endsAt)}
-        className="bg-success text-bg min-h-12 w-full px-4 text-left font-bold"
+        className="bg-accent text-on-accent min-h-12 w-full px-4 text-left font-bold"
       >
         Rest over · tap to dismiss
       </button>
@@ -50,7 +50,10 @@ export function RestTimerBar() {
       />
       <div className="relative flex min-h-12 items-center gap-2 px-4">
         <span className="text-muted text-sm">Rest</span>
-        <span className="flex-1 text-xl font-bold tabular-nums" aria-label="Rest remaining">
+        <span
+          className="font-display flex-1 text-2xl font-bold tabular-nums"
+          aria-label="Rest remaining"
+        >
           {formatDuration(remainingMs(timer, now) + 999)}
         </span>
         <button type="button" className={small} onClick={() => void adjustRestTimer(-step)}>

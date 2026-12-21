@@ -1,19 +1,69 @@
 @import 'tailwindcss';
 
-/* Design tokens: the single place colors are defined (see CLAUDE.md). */
+/* Barlow and Barlow Condensed, bundled so they work offline (SIL OFL, see assets/fonts/OFL.txt). */
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/barlow-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./assets/fonts/barlow-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./assets/fonts/barlow-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/barlow-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./assets/fonts/barlow-condensed-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/barlow-condensed-700.woff2') format('woff2');
+}
+
+/* Design tokens: the single place colors and fonts are defined (see CLAUDE.md). */
 @theme {
-  --color-bg: #0b0d10;
-  --color-surface: #161a1f;
-  --color-surface-raised: #1f242b;
-  --color-border: #2a3038;
-  --color-text: #e8eaed;
-  --color-muted: #8b939e;
-  --color-accent: #4f8cff;
-  --color-success: #3ccf91;
-  --color-danger: #ff5c5c;
-  --color-warmup: #f5b942;
-  --color-drop: #c084fc;
-  --color-superset: #2dd4bf;
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+
+  /* Warm graphite with an ember accent. */
+  --color-bg: #131110;
+  --color-surface: #1d1a17;
+  --color-surface-raised: #29251f;
+  --color-border: #3a342d;
+  --color-text: #f4efe8;
+  --color-muted: #a59d93;
+  --color-accent: #ff7a45;
+  /* Text and icons drawn on the accent. */
+  --color-on-accent: #1c0f08;
+  --color-success: #8fd694;
+  --color-danger: #ff5a7a;
+  --color-warmup: #f7c948;
+  --color-drop: #b89cff;
+  --color-superset: #3cc9c0;
 }
 
 html {
@@ -31,4 +81,11 @@ body {
   background-color: var(--color-bg);
   color: var(--color-text);
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Headings in the condensed face. */
+h1,
+h2 {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
 }

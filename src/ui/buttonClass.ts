@@ -3,7 +3,7 @@ import { cx } from '@/lib/cx';
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-white active:brightness-90',
+  primary: 'bg-accent text-on-accent active:brightness-90',
   secondary: 'bg-surface-raised text-text active:brightness-125',
   danger: 'bg-danger/15 text-danger active:bg-danger/25',
   ghost: 'text-accent active:bg-surface-raised',

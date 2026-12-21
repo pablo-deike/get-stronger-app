@@ -101,7 +101,7 @@ export function WorkoutExerciseCard(props: WorkoutExerciseCardProps) {
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
           <SupersetTag position={superset} />
-          <h2 className="text-accent truncate font-semibold">{name}</h2>
+          <h2 className="truncate text-lg font-bold">{name}</h2>
         </div>
         <button
           type="button"
