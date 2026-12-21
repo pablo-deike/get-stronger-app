@@ -10,33 +10,33 @@ const REST_NOTIFICATION_ID = 1;
 
 /**
  * Android fixes a channel's sound and vibration once created, so each
- * combination of the settings gets its own channel. Vibration-only plays a
- * silent sound (`res/raw/silence.wav`), as a channel without one beeps.
+ * combination of the settings gets its own channel.
+ * - With sound: created by the Android app (RestChannels.java) so the sound
+ *   plays as media, which vibration mode doesn't mute (RT-10).
+ * - Vibration only: plays a silent sound (`res/raw/silence.wav`), as a
+ *   channel without one beeps.
  */
-function channelFor({ sound, vibrate }: AlertPrefs): Channel {
-  const base = {
-    importance: 5,
-    visibility: 1,
-    description: 'Tells you when your rest is over',
-  } as const;
-  if (sound && vibrate)
-    return { ...base, id: 'rest-sound-vibrate', name: 'Rest over', vibration: true };
-  if (sound) return { ...base, id: 'rest-sound', name: 'Rest over (sound only)', vibration: false };
+function channelFor({ sound, vibrate }: AlertPrefs): { id: string; create?: Channel } {
+  if (sound) return { id: vibrate ? 'rest-media-sound-vibrate' : 'rest-media-sound' };
+  const base = { visibility: 1, description: 'Tells you when your rest is over' } as const;
   if (vibrate) {
+    const id = 'rest-vibrate';
     return {
-      ...base,
-      id: 'rest-vibrate',
-      name: 'Rest over (vibrate only)',
-      vibration: true,
-      sound: 'silence.wav',
+      id,
+      create: {
+        ...base,
+        id,
+        name: 'Rest over (vibrate only)',
+        importance: 5,
+        vibration: true,
+        sound: 'silence.wav',
+      },
     };
   }
+  const id = 'rest-silent';
   return {
-    ...base,
-    id: 'rest-silent',
-    name: 'Rest over (silent)',
-    importance: 2,
-    vibration: false,
+    id,
+    create: { ...base, id, name: 'Rest over (silent)', importance: 2, vibration: false },
   };
 }
 
@@ -68,8 +68,8 @@ export const nativePlatform: Platform = {
     scheduledAt = null;
     if (!notificationsAllowed) return;
     const channel = channelFor(prefs);
-    if (!createdChannels.has(channel.id)) {
-      await LocalNotifications.createChannel(channel);
+    if (channel.create && !createdChannels.has(channel.id)) {
+      await LocalNotifications.createChannel(channel.create);
       createdChannels.add(channel.id);
     }
     await LocalNotifications.schedule({

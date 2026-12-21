@@ -121,17 +121,18 @@ Priority: **M** = Must (v1), **S** = Should (v1 if cheap), **C** = Could (later)
 
 ### 3.5 Rest timer
 
-| ID   | Requirement                                                                                                                               | Pri |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------- | --- |
-| RT-1 | Completing a set starts a countdown using the exercise's rest time. If a timer is already running, it is replaced.                        | M   |
-| RT-2 | The timer is visible on the workout screen (a banner or bottom bar), with **−15 s**, **+15 s** and **Skip** controls.                     | M   |
-| RT-3 | The timer is **timestamp-based** (`endsAt`), not tick-based. It stays correct after the app is backgrounded, locked or killed.            | M   |
-| RT-4 | When the timer ends **with the app in the foreground**, the phone vibrates and plays a short sound, and the UI shows "Rest over".         | M   |
-| RT-5 | When the timer ends **with the app in the background or the screen locked**, a **local notification** fires with vibration (Android).     | M   |
-| RT-6 | Adjusting or skipping the timer reschedules or cancels the pending notification.                                                          | M   |
-| RT-7 | Rest time can be changed per exercise during a workout (applies to the rest of that workout and, through WO-11, can update the template). | S   |
-| RT-8 | A setting to turn the sound and the vibration on or off.                                                                                  | S   |
-| RT-9 | The timer must not stop music that is playing in another app (the sound should mix or duck, not interrupt).                               | S   |
+| ID    | Requirement                                                                                                                                            | Pri |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --- |
+| RT-1  | Completing a set starts a countdown using the exercise's rest time. If a timer is already running, it is replaced.                                     | M   |
+| RT-2  | The timer is visible on the workout screen (a banner or bottom bar), with **−15 s**, **+15 s** and **Skip** controls.                                  | M   |
+| RT-3  | The timer is **timestamp-based** (`endsAt`), not tick-based. It stays correct after the app is backgrounded, locked or killed.                         | M   |
+| RT-4  | When the timer ends **with the app in the foreground**, the phone vibrates and plays a short sound, and the UI shows "Rest over".                      | M   |
+| RT-5  | When the timer ends **with the app in the background or the screen locked**, a **local notification** fires with vibration (Android).                  | M   |
+| RT-6  | Adjusting or skipping the timer reschedules or cancels the pending notification.                                                                       | M   |
+| RT-7  | Rest time can be changed per exercise during a workout (applies to the rest of that workout and, through WO-11, can update the template).              | S   |
+| RT-8  | A setting to turn the sound and the vibration on or off.                                                                                               | S   |
+| RT-9  | The timer must not stop music that is playing in another app (the sound should mix or duck, not interrupt).                                            | S   |
+| RT-10 | With sound on, the rest alert plays as media (Android): it is heard in vibration mode and through headphones over music, and follows the media volume. | S   |
 
 ### 3.6 Settings and data
 
